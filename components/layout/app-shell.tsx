@@ -66,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <WorkoutTimerProvider>
       <MobileViewport>
         <a href="#main-content" className="sr-only z-50 bg-white p-3 focus:not-sr-only focus:fixed">本文へ移動</a>
-        <AppTopBar showWeeklyReview={pathname !== "/weekly-review"} />
+        {pathname !== "/dashboard" && <AppTopBar showWeeklyReview={pathname !== "/weekly-review"} />}
         <WorkoutTimerDock />
         <div className="mx-auto max-w-7xl lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-8 lg:px-10 xl:grid-cols-[210px_minmax(0,1fr)] xl:gap-12">
           <BottomNav onOpenTab={openTab} />

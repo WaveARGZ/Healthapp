@@ -56,6 +56,8 @@ function renderDashboard(meals, { loading = false, mealUnavailable = false, burn
   const { DashboardContent } = load("components/dashboard/dashboard-content.tsx", {
     ...sharedModules,
     react: { useState: () => [states[stateIndex++], () => {}], useEffect() {}, useMemo: (callback) => callback() },
+    // The detail view still owns the complete balance and incomplete-input warnings.
+    "@/components/forest/home": { ForestHome: ({ children }) => children },
     "@/components/dashboard/mobile-dashboard": { MobileDashboard },
     "@/components/dashboard/weekly-review": { WeeklyReview: () => null },
     "@/lib/api/client": { bodyMakeClient: {} },

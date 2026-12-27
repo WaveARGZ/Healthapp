@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getGoogleAccountEmail, preloadGoogleIdentity, requestGoogleAccountToken } from "@/lib/drive/google-drive-client";
 import { useGoogleDriveClientId, useTrainingDataEndpoint } from "@/hooks/use-google-drive-client-id";
-import { isSharedTestEnvironment } from "@/lib/cloud/config";
+import { isSharedTestEnvironment, isTestEnvironment } from "@/lib/cloud/config";
 
 export function GoogleDriveSettings() {
   const savedClientId = useGoogleDriveClientId();
@@ -12,7 +12,7 @@ export function GoogleDriveSettings() {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { if (!isSharedTestEnvironment) void preloadGoogleIdentity().catch(() => undefined); }, []);
+  useEffect(() => { if (!isTestEnvironment && !isSharedTestEnvironment) void preloadGoogleIdentity().catch(() => undefined); }, []);
 
   async function connect() {
     if (!savedClientId) return;

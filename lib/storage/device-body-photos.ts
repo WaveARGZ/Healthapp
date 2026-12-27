@@ -54,6 +54,27 @@ export async function saveDeviceBodyPhoto(uid: string, entry: BodyPhotoEntry) {
   return entry;
 }
 
+// Count metadata only. Never convert image blobs to URLs on the home screen.
+export async function getDevicePhotoDates(uid: string) {
+  const db = await openDatabase();
+  try {
+    return await new Promise<Pick<BodyPhotoEntry, "id" | "capturedAt">[]>((resolve, reject) => {
+      const rows: Pick<BodyPhotoEntry, "id" | "capturedAt">[] = [];
+      const tx = db.transaction(storeName, "readonly");
+      const request = tx.objectStore(storeName).openCursor(IDBKeyRange.bound(uid + ":", uid + ":\uffff"));
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        const { ownerUid, id, capturedAt } = cursor.value as StoredPhoto;
+        if (ownerUid === uid) rows.push({ id, capturedAt });
+        cursor.continue();
+      };
+      tx.oncomplete = () => resolve(rows);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally { db.close(); }
+}
+
 export async function deleteDeviceBodyPhoto(uid: string, id: string) {
   await transaction("readwrite", (store) => store.delete(`${uid}:${id}`));
 }

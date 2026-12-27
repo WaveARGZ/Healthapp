@@ -20,6 +20,7 @@ export function SettingsList() {
     <div className="space-y-5">
       <section className="panel" aria-labelledby="profile-settings-title">
         <h2 id="profile-settings-title" className="section-title">アカウント</h2>
+        <Link className="block border-t border-[var(--line)] py-4 font-bold" href="/dashboard/#appearance">ホームの表示・マイアバター</Link>
         <Link href="/onboarding" className="mt-3 flex items-center gap-3 border-t border-[var(--line)] py-4 text-[var(--ink)] hover:text-[var(--sage-deep)]">
           <span className="min-w-0 flex-1"><span className="block font-bold">プロフィールを編集</span><span className="mt-0.5 block text-sm text-[var(--muted)]">名前・目標・身体情報</span></span>
           <Icon name="chevron-right" className="size-5 shrink-0 text-[var(--sage-deep)]" />
