@@ -387,7 +387,9 @@ test("bottom tabs reset same-page state and scroll only when the destination is 
   const navigation = { useRouter: () => ({}), usePathname: () => path };
   const cloud = { "@/lib/cloud/config": {}, "@/lib/firebase/config": {} };
   const { BottomNav } = load("components/layout/bottom-nav.tsx", {}, {
-    ...cloud, "react/jsx-runtime": recordJsx, "next/link": "Link", "next/navigation": navigation, "@/components/ui/icon": { Icon: "Icon" },
+    ...cloud, react: { Fragment: recordJsx.Fragment, useRef: (current) => ({ current }) },
+    "react/jsx-runtime": recordJsx, "next/link": "Link", "next/navigation": navigation,
+    "@/components/forest/icon": { Icon: "Icon" },
   }, { window: browser });
   const { AppShell } = load("components/layout/app-shell.tsx", {}, {
     ...cloud, react: state.react, "react/jsx-runtime": recordJsx, "next/navigation": navigation,
@@ -402,6 +404,8 @@ test("bottom tabs reset same-page state and scroll only when the destination is 
   const mainKey = (view) => findElement(view, (node) => node.type === "main").key;
   const pressTab = (view, href) => {
     const menu = BottomNav(findElement(view, (node) => node.type === BottomNav).props);
+    const quickAdd = findElement(menu, (node) => node.type === "button" && node.props["aria-label"] === "クイック追加");
+    assert.equal(quickAdd.props["aria-haspopup"], "dialog");
     let prevented = false;
     findElement(menu, (node) => node.type === "Link" && node.props.href === href).props.onNavigate({ preventDefault() { prevented = true; } });
     return prevented;
