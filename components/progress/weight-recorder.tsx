@@ -1,6 +1,7 @@
 "use client";
+import { requestedDay } from "@/lib/utils/date";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { RecordActions } from "@/components/ui/record-actions";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FieldLabel, TextInput } from "@/components/ui/form-fields";
@@ -14,6 +15,13 @@ import { createId } from "@/lib/utils/id";
 
 export function WeightRecorder() {
   const [measuredOn, setMeasuredOn] = useState(toDateInputValue());
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const day = requestedDay(location.search);
+      if (day) setMeasuredOn(day);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const [weightKg, setWeightKg] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [notice, setNotice] = useState("");

@@ -1,4 +1,5 @@
 "use client";
+import { requestedDay } from "@/lib/utils/date";
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
@@ -118,7 +119,15 @@ export function MealRecorder() {
   useEffect(() => {
     void loadHistory();
     loadMenu();
-    const frame = requestAnimationFrame(() => setRecordedTime(toTimeInputValue()));
+    const frame = requestAnimationFrame(() => {
+      setRecordedTime(toTimeInputValue());
+      const day = requestedDay(location.search);
+      if (day) setRecordedAt(day);
+      if (new URLSearchParams(location.search).get("add") === "1") {
+        const hour = new Date().getHours();
+        openComposer(hour < 11 ? "breakfast" : hour < 15 ? "lunch" : hour < 17 ? "snack" : "dinner");
+      }
+    });
     return () => cancelAnimationFrame(frame);
   }, [loadMenu]);
   async function loadHistory() {
@@ -245,7 +254,10 @@ export function MealRecorder() {
     setMealType(type);
     setComposerOpen(true);
     setNotice("");
-    requestAnimationFrame(() => composerHeading.current?.focus());
+    requestAnimationFrame(() => {
+      composerHeading.current?.focus({ preventScroll: true });
+      composerHeading.current?.scrollIntoView({ block: "start" });
+    });
   }
 
   return <>
@@ -336,15 +348,15 @@ export function MealRecorder() {
         <div aria-hidden="true" className="mt-3 flex h-2 overflow-hidden rounded-full bg-white">
           {macroEnergy > 0 && <>
             <span className="bg-[var(--sage-deep)]" style={{ width: `${proteinShare}%` }} />
-            <span className="bg-[var(--coral)]" style={{ width: `${fatShare}%` }} />
-            <span className="grow bg-[#9b874d]" />
+            <span className="bg-[#508976]" style={{ width: `${fatShare}%` }} />
+            <span className="grow bg-[#96b6a5]" />
           </>}
         </div>
         <dl className="mt-3 divide-y divide-[var(--sage-deep)]/15">
           {([
             ["たんぱく質", "proteinG", "bg-[var(--sage-deep)]"],
-            ["脂質", "fatG", "bg-[var(--coral)]"],
-            ["炭水化物", "carbsG", "bg-[#9b874d]"],
+            ["脂質", "fatG", "bg-[#508976]"],
+            ["炭水化物", "carbsG", "bg-[#96b6a5]"],
           ] as const).map(([label, key, swatch]) => <div key={key} className="flex items-baseline justify-between gap-2 py-2 text-sm">
             <dt className="flex items-center gap-2 text-[var(--ink-soft)]"><span aria-hidden="true" className={`size-2 rounded-full ${swatch}`} />{label}</dt>
             <dd className="metric font-semibold">{dayMacros.mealCount > 0 && dayMacros.knownCounts[key] === 0 ? "—" : Math.round(dayMacros[key] * 10) / 10} g</dd>
@@ -357,7 +369,7 @@ export function MealRecorder() {
       <form onSubmit={handleSubmit}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 ref={composerHeading} tabIndex={-1} className="section-title scroll-mt-6">{mealTypeLabels[mealType]}に追加</h2>
+            <h2 id="meal-composer-heading" ref={composerHeading} tabIndex={-1} className="section-title scroll-mt-6">{mealTypeLabels[mealType]}に追加</h2>
             <p className="mt-1 text-sm text-[var(--muted)]">{inputMode === "search" ? "食品を選んでまとめて保存できます。" : inputMode === "menu" ? "以前の食事を同じ量で登録できます。" : "追加した食品はそのまま保存されます。"}</p>
           </div>
           <button type="button" onClick={() => { setComposerOpen(false); document.getElementById(`meal-add-${mealType}`)?.focus(); }} className="text-link">閉じる</button>

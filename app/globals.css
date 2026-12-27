@@ -3,17 +3,17 @@
 :root {
   --body-font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
   --display-font: var(--body-font);
-  --canvas: #f7f8fa;
-  --ink: #20252d;
-  --ink-soft: #39424e;
-  --muted: #596472;
-  --line: #dce1e7;
-  --field-line: #8b96a3;
-  --navy: #25364c;
-  --cyan: #49647f;
-  --sage-soft: #edf3fc;
-  --sage-deep: #2456a6;
-  --sand: #f2f4f7;
+  --canvas: #f8f9f7;
+  --ink: #1c2421;
+  --ink-soft: #354b42;
+  --muted: #586961;
+  --line: #e5eae7;
+  --field-line: #81918a;
+  --navy: #183e33;
+  --cyan: #326755;
+  --sage-soft: #e7f0ea;
+  --sage-deep: #165b4a;
+  --sand: #eff3ef;
   --peach: #f5f0e8;
   --coral: #ae3434;
   --coral-soft: #fff0ef;

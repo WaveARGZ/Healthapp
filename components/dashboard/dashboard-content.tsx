@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { ForestHome } from "@/components/forest/home";
 import { MobileDashboard } from "@/components/dashboard/mobile-dashboard";
 import { WeeklyReview } from "@/components/dashboard/weekly-review";
 import { bodyMakeClient } from "@/lib/api/client";
@@ -17,7 +18,7 @@ import type { WeightEntry } from "@/types/progress";
 import type { WorkoutEntry } from "@/types/workout";
 import type { DailyBurnEntry } from "@/types/workout";
 
-interface DashboardData {
+export interface DashboardData {
   profile: UserProfile | null;
   workouts: WorkoutEntry[];
   meals: MealEntry[];
@@ -130,7 +131,7 @@ export function DashboardContent({ view = "dashboard" }: { view?: "dashboard" | 
   const error = profileLoadFailed || mealLoadFailed || workoutLoadFailed || burnLoadFailed || data.weightsUnavailable
     ? "一部の記録を読み込めませんでした。保存済みの記録は表示しています。ページを再読み込みしてください。" : "";
   return <div className="dashboard-unified">
-    {view === "dashboard" ? <MobileDashboard
+    {view === "dashboard" ? <ForestHome data={data} loading={loading} today={today} error={error} mealFailed={mealLoadFailed} workoutFailed={workoutLoadFailed}><MobileDashboard
       today={today}
       recordedToday={{
         workout: workoutLoadFailed ? null : summary.workouts.length > 0,
@@ -155,6 +156,6 @@ export function DashboardContent({ view = "dashboard" }: { view?: "dashboard" | 
       burnUnavailable={burnLoadFailed}
       workoutUnavailable={workoutLoadFailed}
       error={error}
-    /> : <WeeklyReview workouts={data.workouts} meals={data.meals} burns={data.burns} restingOn={restingOn} today={today} goal={data.profile?.goal ?? null} loading={loading} workoutUnavailable={workoutLoadFailed} mealUnavailable={mealLoadFailed} burnUnavailable={burnLoadFailed} profileUnavailable={profileLoadFailed} />}
+    /></ForestHome> : <WeeklyReview workouts={data.workouts} meals={data.meals} burns={data.burns} restingOn={restingOn} today={today} goal={data.profile?.goal ?? null} loading={loading} workoutUnavailable={workoutLoadFailed} mealUnavailable={mealLoadFailed} burnUnavailable={burnLoadFailed} profileUnavailable={profileLoadFailed} />}
   </div>;
 }

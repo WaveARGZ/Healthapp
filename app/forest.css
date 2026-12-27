@@ -1,0 +1,1204 @@
+/* Color and usage, not component names. */
+.forest {
+  color-scheme: light;
+  --paper: #fcfbf7;
+  --white: #fff;
+  --ink: #182f2a;
+  --slate: #405953;
+  --muted: #5a6c65;
+  --green: #095848;
+  --pine: #073f36;
+  --fern: #397a63;
+  --sage: #e5efe6;
+  --wash: #f0f3ec;
+  --fog: #e8ebe4;
+  --line: #d8ded5;
+  --edge: #acbab1;
+  --clay: #a54724;
+  --sun: #da7542;
+  --sand: #f7ede0;
+  --danger: #a0382d;
+  --danger-wash: #fbedeb;
+  --focus: #006894;
+  --positive: #126348;
+  --p: #17614f;
+  --f: #bc693d;
+  --c: #5c7690;
+  --shore-sky: #f6f3e8;
+  --rail-paper: #f2f4ed;
+  --rail-current: #dfe9dd;
+  --target-band: #cad8ce;
+  --frequency-once: #b9d9c7;
+  --frequency-repeat: #639e85;
+  --overlay: rgba(10, 33, 26, 0.38);
+  --jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  --latin: "Avenir Next", "Helvetica Neue", Arial, var(--jp);
+  --num: "Helvetica Neue", "Arial", var(--jp);
+  --serif: "Iowan Old Style", "Baskerville", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --cond: "DIN Condensed", "Arial Narrow", var(--num);
+  --xs: 12px;
+  --sm: 13px;
+  --secondary: 14px;
+  --body: 15px;
+  --input: 16px;
+  --lead: 18px;
+  --section: 20px;
+  --title: clamp(23px, 3vw, 28px);
+  --metric: clamp(28px, 6vw, 36px);
+  --hero: clamp(44px, 11.5vw, 56px);
+  /* Numeric hierarchy shared across training, meals, progress and the home summary. */
+  --date-size: 17px;
+  --key-size: 23px;
+  --value: 22px;
+  --value-strong: 25px;
+  --value-fluid: clamp(22px, 5.7vw, 30px);
+  --value-total: clamp(34px, 8.8vw, 40px);
+  --value-stepper: clamp(38px, 10.5vw, 48px);
+  --value-primary: clamp(49px, 13vw, 62px);
+  --value-timer: clamp(62px, 18vw, 92px);
+  --value-timer-small: 36px;
+  --brand-size: 23px;
+  --brand-rail: var(--brand-size);
+  --welcome-title: clamp(26px, 4vw, 38px);
+  --normal: 400;
+  --medium: 500;
+  --strong: 600;
+  --bold: 700;
+  --display-leading: 1.08;
+  --tight: 1.32;
+  --reading: 1.6;
+  --hairline: 1px solid var(--line);
+  --u1: 4px;
+  --u2: 8px;
+  --u3: 12px;
+  --u4: 16px;
+  --u5: 20px;
+  --u6: 24px;
+  --u7: 28px;
+  --u8: 32px;
+  --u10: 40px;
+  --u12: 48px;
+  --gutter: clamp(18px, 5.1vw, 26px);
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-button: 10px;
+  --radius-sheet: 18px;
+  --hit: 44px;
+  --control: 48px;
+  --row-room: 68px;
+  --focus-space: clamp(24px, 4.25dvh, 44px);
+  --focal-min: 168px;
+  --focal-height: clamp(var(--focal-min), min(25.6dvh, 57vw), 254px);
+  --wide-measure: 960px;
+  --rail: 222px;
+  --dock: 70px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --quick: 130ms ease-out;
+  --slide: 190ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* The dashboard has its own light palette; shared screens retain their existing tokens. */
+.forest {
+  --paper: #f8f9f7;
+  --green: #165b4a;
+  --ink: #1c2421;
+  --pine: var(--green);
+  --slate: #1f2925;
+  --line: #e5eae7;
+  --hairline: 1px solid var(--line);
+  --edge: #d3dcd7;
+  --muted: #6b7873;
+  /* A small contrast adjustment for labels printed on off-white. */
+  --caption: #687570;
+  --fern: var(--green);
+  --fog: #e0e8e3;
+  --rail-paper: var(--white);
+  --rail-current: var(--fog);
+  --shore-sky: #f3f6ef;
+  --brand-size: 23px;
+  --value-primary: clamp(48px, 13.9vw, 64px);
+  --value-total: clamp(34px, 9.24vw, 42px);
+  --home-menu: clamp(24px, 6.4vw, 28px);
+  --home-unit: clamp(18px, 4.7vw, 21px);
+  --action-width: clamp(120px, 32vw, 146px);
+  --dock: 66px;
+  --gutter: clamp(20px, 5.6vw, 28px);
+  --radius-button: 10px;
+  background: var(--paper);
+  color: var(--ink);
+}
+@media (min-width: 740px) {
+  .forest {
+    --gutter: 32px;
+    --action-width: 148px;
+  }
+}
+@media (min-width: 1280px) {
+  .forest {
+    --gutter: 48px;
+  }
+}
+/* Comparison homes override only their own palette and display scale. */
+.trail-colors {
+  --outline: #213833;
+  --seam: #142e2b;
+  --light-stitch: #faf8ec;
+  --shoe: #eceadf;
+  --shoe-mid: #abc0b8;
+  --sock: #fcf9eb;
+  --shorts: #2c423e;
+  --shorts-mid: #415651;
+  --shorts-shade: #1b332f;
+  --leather: #a66942;
+  --pack: #c99a61;
+  --pack-light: #e8c68c;
+  --pack-shadow: #855938;
+  --pack-strap: #39413a;
+  --brass: #eabb6b;
+  --horizon: #507970;
+  --horizon-dark: #204e42;
+  --horizon-deep: #153e33;
+  --scree: #829888;
+  --studio: #edf0e9;
+  --studio-tint: #e0e9e2;
+  --soft-white: #f6fbf8;
+  --on-dark: #d4e9de;
+  --active-ring: #165b4a;
+  --stitch-fade: #98afa3;
+  --bark: #50352d;
+  --cheek: #c76452;
+  --sunstripe: #d68454;
+}
+.trail-colors [data-skin="light"] {
+  --skin: #ffe0c8;
+  --shadow-skin: #e9b795;
+  --lip: #974c3e;
+}
+.trail-colors [data-skin="warm"] {
+  --skin: #f7cca8;
+  --shadow-skin: #d99a75;
+  --lip: #974733;
+}
+.trail-colors [data-skin="honey"] {
+  --skin: #e0a77b;
+  --shadow-skin: #b8734f;
+  --lip: #853f2d;
+}
+.trail-colors [data-skin="tan"] {
+  --skin: #bd805c;
+  --shadow-skin: #905236;
+  --lip: #713127;
+}
+.trail-colors [data-skin="deep"] {
+  --skin: #895439;
+  --shadow-skin: #643c2d;
+  --lip: #48261f;
+}
+.trail-colors [data-tone="ink"] {
+  --hair: #25302f;
+  --hair-hi: #404e4c;
+  --hair-shadow: #172725;
+}
+.trail-colors [data-tone="cocoa"] {
+  --hair: #533e35;
+  --hair-hi: #74594b;
+  --hair-shadow: #392e2b;
+}
+.trail-colors [data-tone="chestnut"] {
+  --hair: #975739;
+  --hair-hi: #b2754e;
+  --hair-shadow: #643c2c;
+}
+.trail-colors [data-tone="flax"] {
+  --hair: #c79c60;
+  --hair-hi: #ebc486;
+  --hair-shadow: #916640;
+}
+.trail-colors [data-tone="silver"] {
+  --hair: #9fa9a5;
+  --hair-hi: #d8dcd5;
+  --hair-shadow: #707b78;
+}
+.trail-colors [data-shirt="pine"] {
+  --cloth: #24715c;
+  --cloth-deep: #154c42;
+  --cloth-light: #43917c;
+  --patch: #fcfaeb;
+}
+.trail-colors [data-shirt="lagoon"] {
+  --cloth: #8fc7b9;
+  --cloth-deep: #47867c;
+  --cloth-light: #c4e6d8;
+  --patch: #163f38;
+}
+.trail-colors [data-shirt="stone"] {
+  --cloth: #e4dbbf;
+  --cloth-deep: #b3a384;
+  --cloth-light: #fff9e7;
+  --patch: #304f46;
+}
+.trail-colors [data-shirt="ocean"] {
+  --cloth: #47729b;
+  --cloth-deep: #2b4b68;
+  --cloth-light: #719bb8;
+  --patch: #f3f5ed;
+}
+.trail-colors [data-shirt="rose"] {
+  --cloth: #bc6f72;
+  --cloth-deep: #8a454a;
+  --cloth-light: #e2a09d;
+  --patch: #fff7eb;
+}
+.trail-colors [data-shirt="sun"] {
+  --cloth: #dcaa48;
+  --cloth-deep: #ab7132;
+  --cloth-light: #f7d782;
+  --patch: #303f35;
+}
+
+.forest {
+  /* The figure stands on the foreground shore. Both are part of one target. */
+  .trail-art {
+    display: block;
+    flex: none;
+    pointer-events: none;
+  }
+  .shore {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+  }
+  .morning {
+    position: relative;
+  }
+  .home-avatar {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-direction: column;
+    width: min(39%, 178px);
+    height: min(71%, 184px);
+    outline-offset: -3px;
+  }
+  .home-avatar .shore {
+    width: 146%;
+    height: 65px;
+  }
+  .home-avatar .trail-art {
+    position: relative;
+    height: calc(100% - 33px);
+    width: 100%;
+  }
+  .home-count {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    gap: 3px;
+    height: 33px;
+    line-height: 1;
+    font-size: var(--xs);
+    font-weight: var(--medium);
+    padding-left: var(--u2);
+    padding-bottom: var(--u1);
+    white-space: nowrap;
+  }
+  .home-count b {
+    font-size: var(--secondary);
+  }
+  .home-avatar:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -4px;
+  }
+  .avatar-page {
+    max-width: var(--wide-measure);
+    margin-inline: auto;
+    padding-bottom: var(--u6);
+  }
+  .avatar-scene {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    min-height: clamp(242px, 32dvh, 365px);
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    background: var(--shore-sky) var(--lake) right center / auto 100% no-repeat;
+    isolation: isolate;
+  }
+  .morning:has(.home-avatar) {
+    background-position:
+      right clamp(10px, 3.5vw, 20px) center,
+      right center;
+  }
+  .avatar-scene::before {
+    content: "";
+    position: absolute;
+    top: 16%;
+    left: 48%;
+    transform: translateX(-50%);
+    height: 16%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--sunstripe);
+  }
+  .summit-stats {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: clamp(10px, 2.2dvh, 36px);
+    width: 51%;
+    color: var(--slate);
+    font-weight: var(--medium);
+    font-size: var(--secondary);
+  }
+  .runner-name {
+    font-size: var(--section);
+    font-weight: var(--bold);
+    line-height: var(--tight);
+    margin-bottom: var(--u3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 76%;
+  }
+  .runner-name.long {
+    font-size: var(--secondary);
+    white-space: normal;
+    line-height: var(--tight);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    margin-bottom: var(--u2);
+  }
+  .summit-stats .amount {
+    color: var(--ink);
+    font-size: var(--value-primary);
+    font-weight: var(--bold);
+    margin-top: var(--u1);
+  }
+  .summit-stats .amount small {
+    font-size: var(--lead);
+    color: var(--slate);
+  }
+  .summit-stats .btn {
+    font-size: var(--sm);
+    color: var(--ink);
+  }
+  .walker {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: min(48%, 370px);
+    height: 100%;
+    pointer-events: none;
+  }
+  .walker .shore {
+    width: 143%;
+    height: 22%;
+  }
+  .walker .trail-art {
+    position: absolute;
+    width: 100%;
+    height: 84%;
+    bottom: 8.8%;
+    right: 0;
+  }
+  .avatar-body {
+    display: flex;
+    flex-direction: column;
+  }
+  .outfit-caption {
+    padding: var(--u4) 0 var(--u2);
+    min-height: 77px;
+  }
+  .outfit-caption .caption {
+    display: block;
+    margin-bottom: var(--u1);
+    color: var(--caption);
+    font-weight: var(--medium);
+  }
+  .outfit-caption h2 {
+    font-size: var(--section);
+  }
+  .outfit-caption .note {
+    color: var(--caption);
+  }
+  .outfit-caption .note b {
+    font-size: var(--lead);
+    color: var(--slate);
+  }
+  .outfit-caption .btn {
+    flex: none;
+  }
+  .milestone {
+    font-size: var(--secondary);
+    color: var(--slate);
+  }
+  .milestone strong {
+    margin-left: var(--u2);
+    color: var(--pine);
+  }
+  .milestone b {
+    font-size: var(--lead);
+  }
+  .milestone .between > span:last-child {
+    white-space: nowrap;
+  }
+  .milestone .track {
+    margin-top: var(--u2);
+    height: 4px;
+  }
+  .wardrobe {
+    container-type: inline-size;
+    margin-block: var(--u4);
+    padding-top: var(--u2);
+    border-top: var(--hairline);
+  }
+  .wardrobe h2 {
+    font-size: var(--input);
+  }
+  .wardrobe .inline {
+    gap: 0;
+    margin-right: calc(-1 * var(--u3));
+  }
+  .wardrobe .icon-btn {
+    color: var(--green);
+  }
+  .outfits {
+    display: flex;
+    position: relative;
+    overflow: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-inline: contain;
+    padding-block: var(--u2);
+    column-gap: var(--u2);
+    --visible-looks: 5;
+  }
+  @container (min-width: 480px) {
+    .outfits {
+      --visible-looks: 7;
+    }
+  }
+  @container (min-width: 685px) {
+    .outfits {
+      --visible-looks: 10;
+    }
+  }
+  .outfits button {
+    flex: 1 0 calc((100% + var(--u2)) / var(--visible-looks) - var(--u2));
+    min-width: 0;
+    outline-offset: -2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--slate);
+    font-size: var(--xs);
+    gap: 6px;
+    scroll-snap-align: center;
+  }
+  .outfit-sample {
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    padding-block: var(--u2);
+    border-radius: var(--radius);
+    background: var(--studio);
+    position: relative;
+  }
+  .outfit-sample .trail-gear {
+    height: clamp(44px, 6dvh, 70px);
+    width: 81%;
+    margin-block: 9px 3px;
+    min-width: 0;
+  }
+  .outfit-sample .icon {
+    position: absolute;
+    top: 6px;
+    right: 5px;
+    color: var(--muted);
+  }
+  .outfits [aria-pressed="true"] .outfit-sample {
+    outline: 2px solid var(--active-ring);
+    outline-offset: -2px;
+    background: var(--studio-tint);
+  }
+  .outfits [aria-pressed="true"] {
+    color: var(--green);
+    font-weight: var(--strong);
+  }
+  .outfits [aria-current="step"] .outfit-sample::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    right: 7px;
+    width: 6px;
+    height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+  }
+  .outfits .num {
+    font-size: var(--secondary);
+    margin-right: 2px;
+  }
+
+  .record-tally table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .record-tally table caption {
+    text-align: left;
+    font-size: var(--lead);
+    font-weight: var(--medium);
+    margin-bottom: var(--u3);
+  }
+  .record-tally :is(th, td) {
+    padding-block: 10px;
+    border-bottom: var(--hairline);
+  }
+  .record-tally th:first-child {
+    text-align: left;
+  }
+  .record-tally thead {
+    color: var(--muted);
+    font-size: var(--sm);
+  }
+  .record-tally tbody th {
+    font-weight: var(--normal);
+  }
+  .record-tally tfoot {
+    font-weight: var(--strong);
+  }
+  .record-tally .note {
+    margin-top: var(--u4);
+  }
+
+  /* Temporary changes stay inside the editor until Save. */
+  .sheet:has(.closet) {
+    --green: var(--active-ring);
+    --paper: var(--soft-white);
+    background: var(--paper);
+  }
+  .closet {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  .closet-preview {
+    margin-inline: calc(-1 * var(--gutter));
+    margin-top: 0;
+    background: var(--studio);
+    height: clamp(152px, 28dvh, 280px);
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .closet-preview .trail-art {
+    height: 93%;
+    width: 95%;
+  }
+  .closet-preview[data-portrait="false"] .trail-art {
+    height: 90%;
+    margin-bottom: 3%;
+  }
+  .closet .tabs {
+    gap: var(--u1);
+  }
+  .closet-controls {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--u4);
+    padding-block: var(--u4) var(--u5);
+  }
+  .closet-group h3 {
+    font-size: var(--secondary);
+  }
+  .closet-group .between,
+  .closet-group > h3 {
+    margin-bottom: var(--u2);
+  }
+  .closet-group .field {
+    font-weight: var(--medium);
+  }
+  .closet-group .field + p {
+    margin-top: var(--u2);
+  }
+  .hair-choices,
+  .swatches {
+    display: grid;
+    gap: clamp(4px, 1.1vw, 8px);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .hair-choices button,
+  .swatches button {
+    display: grid;
+    place-items: center;
+    min-height: var(--hit);
+    width: 100%;
+  }
+  .hair-choices button {
+    background: var(--studio);
+    border-radius: var(--radius);
+    padding: 2px;
+  }
+  .hair-choices [aria-pressed="true"] {
+    outline: 2px solid var(--active-ring);
+    outline-offset: -2px;
+    background: var(--studio-tint);
+  }
+  .hair-choices .trail-art {
+    width: 100%;
+    height: auto;
+  }
+  .swatches span {
+    height: 34px;
+    width: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--overlay);
+  }
+  .swatches [data-swatch="skin"] span {
+    background: var(--skin);
+  }
+  .swatches [data-swatch="shirt"] span {
+    background: var(--cloth);
+  }
+  .swatches [data-swatch="hairColor"] span {
+    background: var(--hair);
+  }
+  .swatches [aria-pressed="true"] span {
+    outline: 2px solid var(--active-ring);
+    outline-offset: 3px;
+  }
+  .hair-choices button:focus-visible,
+  .swatches button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 1px;
+  }
+  .closet .sticky-actions {
+    margin-top: 0;
+  }
+  @media (max-width: 359px) {
+    .hair-choices,
+    .swatches {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .hair-choices .trail-art {
+      max-width: var(--control);
+    }
+    .runner-name {
+      font-size: var(--lead);
+    }
+    .toast.recorded {
+      gap: var(--u2);
+      padding-inline: var(--u2);
+    }
+    .notice-avatar .icon {
+      display: none;
+    }
+  }
+  @media (max-height: 760px) {
+    .closet-preview {
+      height: clamp(110px, 22dvh, 172px);
+    }
+    .closet-controls {
+      padding-block: var(--u3);
+      gap: var(--u3);
+    }
+    .summit-stats {
+      padding-top: var(--u2);
+    }
+  }
+  @media (min-width: 740px) {
+    .avatar-scene {
+      min-height: clamp(340px, 40dvh, 400px);
+    }
+    .avatar-scene::before {
+      left: 54%;
+    }
+    .summit-stats {
+      padding-top: var(--u10);
+    }
+    .avatar-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--u10);
+      align-items: center;
+    }
+    .wardrobe {
+      grid-column: 1/-1;
+    }
+    .wardrobe {
+      margin-top: var(--u4);
+    }
+  }
+  @media (min-width: 1024px) {
+    .avatar-scene {
+      margin: 0;
+      padding-inline: var(--u10);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .avatar-page .outfit-caption {
+      padding-block: var(--u8) var(--u4);
+    }
+  }
+}
+
+.mark {
+  color: var(--sage-deep);
+  margin-right: 5px;
+}
+.app-content:has(.forest) {
+  padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+}
+.forest {
+  font-family: var(--latin);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  margin-inline: auto;
+  max-width: 940px;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+  --muted: #586b62;
+}
+.forest :is(.inline, .between, .forest-head, .btn, .actions, .segments, .date-select) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.forest :is(.between, .forest-head) {
+  justify-content: space-between;
+}
+.forest-head {
+  min-height: clamp(56px, 7.4svh, 78px);
+}
+.forest-head a:last-child {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -9px;
+}
+.forest .date-select {
+  position: relative;
+  margin-left: auto;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.date-select input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.date-select input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.date-select:focus-within {
+  outline: 2px solid var(--green);
+}
+.forest .morning {
+  height: var(--focal-height);
+  overflow: hidden;
+  background:
+    var(--sky) right center/auto 100% no-repeat,
+    var(--shore-sky) var(--lake) right center/auto 100% no-repeat;
+  margin-inline: calc(-1 * var(--gutter));
+}
+.weight-action {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 60%;
+  height: 100%;
+  padding: clamp(20px, 3.7svh, 42px) 0 0 var(--gutter);
+  color: var(--slate);
+  font-weight: 600;
+}
+.forest .big {
+  display: block;
+  font: 700 var(--value-primary) / 1.15 var(--num);
+  letter-spacing: -0.05em;
+  margin: 5px 0;
+}
+.forest strong small {
+  font-size: var(--home-unit);
+  font-weight: 500;
+  color: #425950;
+  letter-spacing: 0;
+}
+.compare,
+.forest .note,
+.forest .summary,
+.forest .caption {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.compare {
+  color: #354f45;
+}
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding-block: clamp(12px, 1.75svh, 24px);
+  margin-inline: -7px;
+}
+.week-days button {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.week-days b {
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  width: 32px;
+  height: 32px;
+  font-weight: 600;
+  color: var(--ink);
+  border-radius: 50%;
+}
+.week-days [aria-pressed="true"] b {
+  color: white;
+  background: var(--green);
+}
+.week-days i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+.week-days i[data-dot="true"] {
+  background: var(--green);
+}
+.forest button:disabled {
+  opacity: 0.48;
+}
+.forest .return-day {
+  display: block;
+  margin-left: auto;
+  color: var(--green);
+  min-height: 44px;
+}
+.measure,
+.utility {
+  border-top: var(--hairline);
+}
+.measure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--action-width);
+  column-gap: clamp(14px, 5vw, 34px);
+  align-items: center;
+  padding-block: clamp(16px, 2.45svh, 34px);
+  font-weight: 600;
+}
+.measure strong {
+  display: block;
+  font-family: var(--num);
+  font-weight: 700;
+  font-size: var(--value-total);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  margin-block: 6px;
+}
+.measure strong small {
+  font-size: 16px;
+}
+.training strong {
+  font-family: var(--jp);
+  font-weight: 600;
+  font-size: var(--home-menu);
+  overflow-wrap: anywhere;
+}
+.training p {
+  font-weight: 400;
+}
+.forest .summary,
+.pfc {
+  grid-column: 1/-1;
+  font-weight: 500;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.pfc {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.forest .track {
+  height: 4px;
+  background: var(--fog);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.forest .track span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}
+.forest .btn {
+  min-height: 48px;
+  border-radius: 10px;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+.forest .primary,
+.quick-add span {
+  color: white;
+  background: var(--sage-deep);
+}
+.forest .secondary {
+  background: white;
+  border: 1px solid var(--edge);
+}
+.forest .text,
+.utility,
+.avatar-heading,
+.forest-sheet button {
+  color: var(--sage-deep);
+}
+.utility {
+  min-height: clamp(60px, 8svh, 80px);
+  font-weight: 600;
+  font-size: 14px;
+}
+.forest :is(.utility, .avatar-heading, .wardrobe) :is(button, a),
+.forest-sheet button,
+.forest .display-setting {
+  min-height: 44px;
+}
+.forest .wardrobe button {
+  min-width: 44px;
+}
+.forest :is(h1, h2, .avatar-heading) {
+  font-weight: 650;
+  font-size: 18px;
+}
+.forest .avatar-heading {
+  min-height: 66px;
+}
+.forest .display-setting {
+  border-top: var(--hairline);
+  padding-block: 18px;
+  margin-top: 18px;
+}
+.display-setting input {
+  height: 24px;
+  width: 24px;
+  accent-color: var(--green);
+}
+.forest .btn.primary {
+  color: white;
+}
+.forest-sheet {
+  background: white;
+  margin: auto auto 0;
+  width: min(100%, 520px);
+  max-width: 100%;
+  max-height: 92dvh;
+  overflow: auto;
+  color: var(--ink);
+  padding: 12px 20px max(24px, env(safe-area-inset-bottom));
+  border-radius: 18px 18px 0 0;
+  overscroll-behavior: contain;
+}
+.forest-sheet::backdrop {
+  background: #102d2755;
+}
+body:has(.forest-sheet[open]) {
+  overflow: hidden;
+}
+.forest-sheet :is(.segments, .actions) button {
+  flex: 1;
+}
+.segments button[aria-pressed="true"] {
+  background: var(--sage);
+  border-radius: 8px;
+  font-weight: 700;
+}
+.forest-sheet .field input {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.forest-sheet .sticky-actions {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding: 10px 0;
+}
+.quick-add {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+.quick-add span {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.quick-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 18px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 1023px) {
+  .mobile-nav .desktop-settings {
+    display: none;
+  }
+  .mobile-nav .app-nav-item[aria-current="page"] .app-nav-icon {
+    background: none;
+  }
+  .mobile-nav .app-nav-item {
+    font-size: 12px;
+  }
+  .forest {
+    max-width: 640px;
+  }
+}
+@media (min-width: 1024px) {
+  .forest {
+    --gutter: 22px;
+    --action-width: 120px;
+    padding: 0;
+  }
+  .overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr);
+    gap: 32px;
+    margin-top: 24px;
+  }
+  .forest .morning,
+  .forest .avatar-scene {
+    margin-inline: 0;
+  }
+  .forest .morning {
+    height: clamp(200px, 20vw, 254px);
+  }
+  .forest .big {
+    font-size: 48px;
+  }
+  .forest .measure {
+    column-gap: 12px;
+  }
+  .forest-head {
+    margin-top: 18px;
+    border-bottom: var(--hairline);
+  }
+  .readings .measure:first-child {
+    border-top: 0;
+    padding-top: 4px;
+  }
+  .quick-add {
+    order: 5;
+    margin-top: 12px;
+  }
+  .forest-sheet {
+    margin: auto;
+    border-radius: 14px;
+  }
+}
+@media (max-width: 365px) {
+  .forest {
+    --gutter: 15px;
+    --action-width: 110px;
+  }
+  .forest .date-select {
+    font-size: 12px;
+  }
+  .forest-head a:first-child {
+    font-size: 19px;
+  }
+  .forest .big {
+    font-size: 43px;
+  }
+  .measure {
+    column-gap: 8px;
+  }
+  .forest .summary {
+    font-size: 11px;
+  }
+}
+
+.forest .avatar-heading a {
+  display: flex;
+  align-items: center;
+}
+.forest .avatar-heading a:nth-child(2) {
+  font-size: 14px;
+  font-weight: 500;
+}
+.forest .forest-sheet {
+  --gutter: 20px;
+}
+.forest .forest-sheet input {
+  font-family: var(--jp);
+}
+.forest .measure .inline {
+  min-height: 44px;
+  margin-block: -11px;
+  width: fit-content;
+}
+.forest .measure .inline:focus-visible {
+  outline-offset: -6px;
+}
+[data-records-viewport] #workout-selected-date {
+  scroll-margin-top: 16px;
+}
+[data-records-viewport] :is(.panel, .section-title) {
+  box-shadow: none;
+}
+[data-records-viewport] .metric {
+  font-family: "Helvetica Neue", Arial, var(--body-font);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  [data-records-viewport] .app-content:not(:has(.forest)) {
+    padding-top: 22px;
+  }
+  [data-records-viewport] .app-content > header {
+    margin-bottom: 18px;
+  }
+  [data-records-viewport] .app-content > header h1 {
+    font-size: 24px;
+  }
+  [data-records-viewport] .app-content > .panel {
+    border-radius: 0;
+    border-width: 1px 0;
+    padding-inline: 0;
+    background: transparent;
+  }
+}

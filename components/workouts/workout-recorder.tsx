@@ -1,4 +1,5 @@
 "use client";
+import { requestedDay } from "@/lib/utils/date";
 
 import { FormEvent, type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -155,8 +156,8 @@ function WorkoutHistoryCalendar({ history, month, selectedDate, onMonthChange, o
           <div className="flex items-center gap-3"><ExerciseMotionIcon name={exercise.name} category={exercise.category} className="size-16" /><p className="min-w-0 break-words font-medium">{exercise.name}</p></div>
           <div className="mt-1 flex flex-wrap gap-2">
             {setsFor(exercise).map((set, setIndex) => <div key={set.id} className="min-w-0 max-w-full rounded-lg bg-[var(--sand)] px-2 py-1">
+              {set.note?.trim() && <p className="whitespace-pre-wrap break-words text-sm text-[var(--ink-soft)]">{set.note}</p>}
               <p className="metric"><span className="mr-2 text-[var(--muted)]">{setIndex + 1}.</span>{formatWorkoutSet(exercise, set)}</p>
-              {set.note?.trim() && <p className="whitespace-pre-wrap text-sm text-[var(--ink-soft)]">{set.note}</p>}
             </div>)}
           </div>
         </div>)}</div>
@@ -185,7 +186,15 @@ export function WorkoutRecorder() {
 
   useEffect(() => {
     void loadHistory();
-    const frame = requestAnimationFrame(() => setPerformedTime(toTimeInputValue()));
+    const frame = requestAnimationFrame(() => {
+      setPerformedTime(toTimeInputValue());
+      const day = requestedDay(location.search) ?? (new URLSearchParams(location.search).get("start") === "1" ? toDateInputValue() : null);
+      if (!day) return;
+      setPerformedAt(day);
+      setCalendarMonth(day.slice(0, 7));
+      setSelectedDate(day);
+      requestAnimationFrame(() => document.getElementById("workout-selected-date")?.scrollIntoView());
+    });
     return () => cancelAnimationFrame(frame);
   }, []);
 
@@ -292,12 +301,12 @@ export function WorkoutRecorder() {
               {exercise.name && <>
                 <div className="mb-3 mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm leading-6 text-[var(--muted)]">{!cardio && <span>総ボリューム <strong className="metric font-semibold text-[var(--ink)]">{volumeFor(exercise).toLocaleString()} kg</strong></span>}<span>完了 {completedCount} / {sets.length}</span></div>
                 <div aria-label={`${exercise.name}のセット内容`} className="divide-y divide-[var(--line)] overflow-hidden rounded-lg border border-[var(--line)]">{sets.map((set, setIndex) => <div key={set.id} className="px-3">
+                  {set.note?.trim() && <p className="pt-3 pl-10 break-words text-sm whitespace-pre-wrap text-[var(--ink-soft)]">{set.note}</p>}
                   <div className="flex min-h-14 items-center gap-3">
                     <span className="metric w-7 shrink-0 text-sm font-semibold text-[var(--muted)]">{setIndex + 1}</span>
                     <span className="metric min-w-0 flex-1 text-sm font-semibold text-[var(--ink)]">{formatWorkoutSet(exercise, set)}</span>
                     <button type="button" onClick={() => updateSet(exercise.id, set.id, { completed: !set.completed })} aria-pressed={set.completed} aria-label={`${setIndex + 1}セット目の完了`} className={`grid size-11 shrink-0 place-items-center rounded border ${set.completed ? "border-[var(--sage-deep)] bg-[var(--sage-deep)] text-white" : "border-[var(--line)] text-[var(--muted)]"}`}><Icon name="check" className="size-5" /></button>
                   </div>
-                  {set.note?.trim() && <p className="pb-3 pl-10 text-sm whitespace-pre-wrap text-[var(--ink-soft)]">{set.note}</p>}
                 </div>)}</div>
               </>}
             </div>

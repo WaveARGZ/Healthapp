@@ -15,6 +15,13 @@ export function formatDate(dateValue: string, options?: Intl.DateTimeFormatOptio
   }).format(new Date(`${dateValue}T00:00:00`));
 }
 
+export function requestedDay(search: string, today = toDateInputValue()): string | null {
+  const day = new URLSearchParams(search).get("date");
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day > today) return null;
+  const date = new Date(day + "T12:00:00");
+  return Number.isFinite(date.getTime()) && toDateInputValue(date) === day ? day : null;
+}
+
 export function formatToday(): string {
   return new Intl.DateTimeFormat("ja-JP", {
     year: "numeric",

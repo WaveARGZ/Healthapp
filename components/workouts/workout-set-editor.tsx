@@ -154,6 +154,18 @@ export function WorkoutSetEditor({ exerciseName, cardio, sets, previousSets, onU
           </div>
           <div className="divide-y divide-[var(--line)]">
             {sets.map((set, index) => <div key={set.id} className="workout-set-row py-2">
+              <textarea
+                data-workout-set-note
+                data-workout-set-history-hint={Boolean(previousSets[index]?.note?.trim()) || undefined}
+                aria-label={`セット${index + 1}のメモ`}
+                placeholder={previousSets[index]?.note?.trim() || `セット${index + 1}のメモ（任意）`}
+                rows={1}
+                maxLength={500}
+                value={set.note ?? ""}
+                onFocus={() => setSelected(null)}
+                onChange={(event) => onUpdateSet(set.id, { note: event.target.value || undefined })}
+                className="form-input col-span-full mb-1 min-h-11 resize-none px-3 py-[7px] leading-5"
+              />
               <span className="metric text-center text-xs font-semibold text-[var(--muted)]">{index + 1}</span>
               {setFields.map(({ key, label, unit, step }) => {
                 const isActive = active?.setId === set.id && active.key === key;
@@ -184,18 +196,6 @@ export function WorkoutSetEditor({ exerciseName, cardio, sets, previousSets, onU
               }} aria-label={`セット${index + 1}を削除`} className="grid size-10 place-items-center text-[var(--muted)] hover:text-[var(--coral)] disabled:opacity-25">
                 <Icon name="trash" className="size-4" />
               </button>
-              <textarea
-                data-workout-set-note
-                data-workout-set-history-hint={Boolean(previousSets[index]?.note?.trim()) || undefined}
-                aria-label={`セット${index + 1}のメモ`}
-                placeholder={previousSets[index]?.note?.trim() || "セットメモ（任意）"}
-                rows={1}
-                maxLength={500}
-                value={set.note ?? ""}
-                onFocus={() => setSelected(null)}
-                onChange={(event) => onUpdateSet(set.id, { note: event.target.value || undefined })}
-                className="form-input col-span-full mt-1 h-9 resize-none px-3 py-[7px] leading-5"
-              />
             </div>)}
           </div>
           <div className="border-t border-[var(--line)] p-3">
