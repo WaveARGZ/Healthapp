@@ -80,7 +80,7 @@ export function OnboardingPhotoStep() {
       <Card className="mt-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="section-title">現在の身体写真</h2>
-          <label className="flex min-w-0 items-center gap-3 text-sm text-[var(--muted)]"><span className="shrink-0">撮影日</span><input type="date" aria-label="撮影日" value={capturedAt} onChange={(event) => setCapturedAt(event.target.value)} className="form-input h-11 flex-1 sm:w-40" /></label>
+          <label className="flex min-w-0 items-center gap-3 text-sm text-[var(--muted)]"><span className="shrink-0">撮影日</span><input type="date" aria-label="撮影日" value={capturedAt} onChange={(event) => setCapturedAt(event.target.value)} className="form-input compact-date flex-1 sm:w-40" /></label>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4">
           <BodyPhotoPicker view="front" preview={photos.front} onChange={(event) => void choosePhoto("front", event)} />

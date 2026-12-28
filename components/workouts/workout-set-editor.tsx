@@ -164,7 +164,7 @@ export function WorkoutSetEditor({ exerciseName, cardio, sets, previousSets, onU
                 value={set.note ?? ""}
                 onFocus={() => setSelected(null)}
                 onChange={(event) => onUpdateSet(set.id, { note: event.target.value || undefined })}
-                className="form-input col-span-full mb-1 min-h-11 resize-none px-3 py-[7px] leading-5"
+                className="form-input col-span-full mb-1 h-11 resize-none px-3 py-[11px] leading-5"
               />
               <span className="metric text-center text-xs font-semibold text-[var(--muted)]">{index + 1}</span>
               {setFields.map(({ key, label, unit, step }) => {
