@@ -63,7 +63,6 @@ let dialogMode = "picker";
 class Element { isContentEditable = false; }
 class Input extends Element {
   type = "search";
-  closest() { return dialogMode === "picker" ? {} : null; }
   hasAttribute() { return false; }
 }
 class TimerInput extends Input {
@@ -97,9 +96,9 @@ queuedFrame();
 update("resize", 510, 110);
 assert.equal(viewportState.top, 0);
 assert.equal(viewportState.height, 510);
-// Focus gaps in the picker must not replace the dialog anchor.
+// Panning while searching must not displace the picker.
 update("focusout", 510, 170, new Element());
-assert.equal(viewportState.top, 0, "focus gaps must not replace the editor anchor");
+assert.equal(viewportState.top, 0, "the list stays at the top across focus gaps");
 assert.equal(viewportState.editing, false);
 assert.equal(viewportState.keyboard, true, "keep navigation hidden until the keyboard actually closes");
 update("focusin", 510, 190);
@@ -107,6 +106,16 @@ assert.equal(viewportState.top, 0);
 update("resize", 844, 40, new Element());
 assert.equal(viewportState.top, 0, "keyboard dismissal must not move the editor");
 assert.equal(viewportState.keyboard, false);
+// WebKit can still report a previous input's keyboard pan as the picker mounts.
+dialogMode = null;
+update("focusin", 491, 353);
+dialogMode = "picker";
+update("focusout", 491, 353, new Element());
+assert.equal(viewportState.top, 0, "the picker must not inherit a previous keyboard offset");
+update("resize", 844, 353, new Element());
+update("scroll", 844, 0, new Element());
+assert.equal(viewportState.top, 0, "no blank strip after the keyboard closes");
+assert.equal(viewportState.height, 844);
 dialogMode = "sets";
 update("resize", 510, 160, new Element());
 assert.equal(viewportState.height, 844, "the numeric keypad is not resized by viewport events");
@@ -118,6 +127,25 @@ update("focusin", 480, 135, new TimerInput());
 assert.equal(viewportState.height, 480, "the timer fields fit above the device keyboard");
 assert.equal(viewportState.top, 135, "the timer fields use the visible viewport's position");
 assert.equal(viewportState.keyboard, true);
+update("resize", 844, 135, new TimerInput());
+assert.equal(viewportState.top, 0, "discard the timer offset when height recovers before scroll");
+update("focusin", 491, 353, new Textarea());
+assert.equal(viewportState.top, 353);
+update("focusout", 491, 353, new Element());
+assert.equal(viewportState.top, 353, "do not move the back button between press and release");
+assert.equal(viewportState.setKeyboard, true);
+dialogMode = "picker";
+update("focusin", 491, 353, new Input());
+assert.equal(viewportState.top, 0, "returning from notes to search clears the note offset");
+assert.equal(viewportState.setKeyboard, false);
+update("resize", 844, 0);
+assert.equal(viewportState.top, 0);
+assert.equal(viewportState.height, 844);
+update("focusin", 510, 110, new Input());
+dialogMode = "sets";
+update("focusout", 510, 110, new Element());
+assert.equal(viewportState.setKeyboard, false, "the set editor does not inherit a search keyboard");
+assert.equal(viewportState.top, 0);
 dialogMode = null;
 update("focusout", 510, 0, new Element());
 assert.equal(viewportState.keyboard, true, "keep navigation hidden if the page changes before the keyboard closes");
