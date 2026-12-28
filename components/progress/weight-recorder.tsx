@@ -3,7 +3,6 @@ import { requestedDay } from "@/lib/utils/date";
 
 import { FormEvent, useEffect, useState } from "react";
 import { RecordActions } from "@/components/ui/record-actions";
-import { EmptyState } from "@/components/ui/empty-state";
 import { FieldLabel, TextInput } from "@/components/ui/form-fields";
 import { Icon } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
@@ -63,7 +62,7 @@ export function WeightRecorder() {
         <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-5">
           <div className="min-w-0">
             <FieldLabel htmlFor="weight-date">日付</FieldLabel>
-            <TextInput id="weight-date" type="date" value={measuredOn} onChange={(event) => setMeasuredOn(event.target.value)} required className="weight-date-input" />
+            <TextInput id="weight-date" type="date" value={measuredOn} onChange={(event) => setMeasuredOn(event.target.value)} required />
           </div>
           <div className="min-w-0">
             <FieldLabel htmlFor="weight-value">体重 (kg)</FieldLabel>
@@ -79,7 +78,7 @@ export function WeightRecorder() {
       </section>}
     </div>
     <section className="mt-8"><div className="mb-4 flex items-center justify-between"><h2 className="section-title">これまでの記録</h2><span className="text-xs text-[var(--muted)]">{entries.length}件</span></div>
-      {loading ? <p role="status" className="text-sm text-[var(--muted)]">体重記録を読み込み中…</p> : entries.length === 0 ? <EmptyState description={weightsUnavailable ? "体重の記録を読み込めませんでした。" : "まだ記録はありません。"} /> : <div className="overflow-hidden rounded-lg border border-[var(--line)] bg-white px-4 sm:px-5">{entries.map((entry) => <div key={entry.id} className="flex min-h-16 items-center gap-3 border-b border-[var(--line)] py-3 last:border-b-0"><p className="flex-1 text-sm text-[var(--muted)]">{formatDate(entry.measuredOn)}</p><p className="metric text-xl font-semibold">{entry.weightKg}<span className="ml-1 text-xs font-normal text-[var(--muted)]">kg</span></p><button type="button" aria-label="この体重記録を削除" disabled={isSaving} onClick={() => void deleteEntry(entry.id)} className="delete-button"><Icon name="trash" className="size-4" /></button></div>)}</div>}
+      {loading ? <p role="status" className="text-sm text-[var(--muted)]">体重記録を読み込み中…</p> : entries.length === 0 ? <p className="text-sm text-[var(--muted)]">{weightsUnavailable ? "体重の記録を読み込めませんでした。" : "まだ記録はありません。"}</p> : <div className="overflow-hidden rounded-lg border border-[var(--line)] bg-white px-4 sm:px-5">{entries.map((entry) => <div key={entry.id} className="flex min-h-16 items-center gap-3 border-b border-[var(--line)] py-3 last:border-b-0"><p className="flex-1 text-sm text-[var(--muted)]">{formatDate(entry.measuredOn)}</p><p className="metric text-xl font-semibold">{entry.weightKg}<span className="ml-1 text-xs font-normal text-[var(--muted)]">kg</span></p><button type="button" aria-label="この体重記録を削除" disabled={isSaving} onClick={() => void deleteEntry(entry.id)} className="delete-button"><Icon name="trash" className="size-4" /></button></div>)}</div>}
     </section>
   </>;
 }
