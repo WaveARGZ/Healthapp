@@ -169,7 +169,6 @@
   --stitch-fade: #98afa3;
   --bark: #50352d;
   --cheek: #c76452;
-  --sunstripe: #d68454;
 }
 .trail-colors [data-skin="light"] {
   --skin: #ffe0c8;
@@ -271,8 +270,52 @@
     bottom: 0;
     pointer-events: none;
   }
-  .morning {
+  /* Keep the same mountains and water under each sky. Only tint the scenery. */
+  .morning,
+  .avatar-scene {
     position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      var(--lake-light, none),
+      var(--shore-sky) var(--lake) right center / auto 100% no-repeat;
+    background-blend-mode: multiply, normal;
+  }
+  .morning::before,
+  .avatar-scene::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    height: 100%;
+    aspect-ratio: 780 / 432;
+    background: var(--sky, var(--morning-sky)) center / contain no-repeat;
+    pointer-events: none;
+  }
+  .morning:has(.home-avatar)::before {
+    right: clamp(10px, 3.5vw, 20px);
+  }
+  &[data-period="day"] :is(.morning, .avatar-scene) {
+    --sky: var(--day-sky);
+    --lake-light: linear-gradient(#9fdbf6, #eefaff 51%, #fff 73%, #b6f3ff 73%, #77cde8);
+  }
+  &[data-period="night"] :is(.morning, .avatar-scene) {
+    --sky: var(--night-sky);
+    --lake-light: linear-gradient(#10273f, #3b6286 49%, #6686a0 73%, #5c83a6 73%, #275273);
+    --focus: #fff1c8;
+    --horizon: #32546a;
+    --horizon-dark: #132e40;
+    --horizon-deep: #0d2333;
+    --scree: #7094a4;
+  }
+  &[data-period="night"] :is(.weight-action, .summit-stats) {
+    --ink: #fbfcf8;
+    --slate: #f0f8fb;
+    color: var(--ink);
+  }
+  &[data-period="night"] :is(.weight-action, .summit-stats) :is(small, .compare) {
+    color: var(--slate);
   }
   .home-avatar {
     position: absolute;
@@ -323,30 +366,20 @@
     padding-bottom: var(--u6);
   }
   .avatar-scene {
-    position: relative;
     display: flex;
     align-items: flex-start;
     min-height: clamp(242px, 32dvh, 365px);
     margin-inline: calc(-1 * var(--gutter));
     padding-inline: var(--gutter);
-    background: var(--shore-sky) var(--lake) right center / auto 100% no-repeat;
-    isolation: isolate;
-  }
-  .morning:has(.home-avatar) {
-    background-position:
-      right clamp(10px, 3.5vw, 20px) center,
-      right center;
   }
   .avatar-scene::before {
-    content: "";
-    position: absolute;
-    top: 16%;
+    top: 5%;
     left: 48%;
-    transform: translateX(-50%);
-    height: 16%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--sunstripe);
+    right: auto;
+    height: 80%;
+    /* Align the sun or moon (x=556 in the 780-wide sky) beside the figure. */
+    transform: translateX(-71.28%);
+    mask-image: linear-gradient(to right, transparent 48%, black 61%);
   }
   .summit-stats {
     position: relative;
@@ -819,11 +852,8 @@
   outline: 2px solid var(--green);
 }
 .forest .morning {
+  container-type: size;
   height: var(--focal-height);
-  overflow: hidden;
-  background:
-    var(--sky) right center/auto 100% no-repeat,
-    var(--shore-sky) var(--lake) right center/auto 100% no-repeat;
   margin-inline: calc(-1 * var(--gutter));
 }
 .weight-action {
@@ -859,6 +889,17 @@
 }
 .compare {
   color: #354f45;
+}
+/* Keep the comparison above the dark trees on short or landscape displays. */
+@container (height < 212px) {
+  .weight-action {
+    padding-top: 8cqh;
+    line-height: 1.35;
+  }
+  .forest .weight-action .big {
+    font-size: min(var(--value-primary), 25cqh);
+    margin-block: 1.4cqh;
+  }
 }
 .week-days {
   display: grid;

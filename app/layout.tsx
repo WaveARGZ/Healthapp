@@ -22,9 +22,18 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const art = `${getDeploymentBasePath()}/art`;
   return (
     <html lang="ja" className="h-full antialiased">
-      <body style={{"--lake": `url("${getDeploymentBasePath()}/art/morning-lake.svg")`, "--sky": `url("${getDeploymentBasePath()}/art/morning-sky.svg")`} as React.CSSProperties} className="min-h-full flex flex-col">
+      <body
+        style={{
+          "--lake": `url("${art}/morning-lake.svg")`,
+          "--morning-sky": `url("${art}/morning-sky.svg")`,
+          "--day-sky": `url("${art}/day-sky.svg")`,
+          "--night-sky": `url("${art}/night-sky.svg")`,
+        } as React.CSSProperties}
+        className="min-h-full flex flex-col"
+      >
         {isTestEnvironment && <aside data-bodymake-environment="test" className="border-b border-[var(--line)] bg-[var(--sand)] px-[var(--page-gutter)] py-1.5 text-center text-xs font-semibold leading-5 text-[var(--muted)]">{isSharedTestEnvironment ? "共有テスト環境 · 本番とは別の記録に保存します" : "テスト環境"}</aside>}
         {children}
       </body>
