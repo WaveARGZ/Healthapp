@@ -5,13 +5,12 @@ import { isSoftwareKeyboardOpen } from "@/lib/utils/mobile-viewport";
 
 /** Observe the visible screen without moving focus, scrolling, or changing form values. */
 export function MobileViewport({ children }: { children: ReactNode }) {
-  const [viewport, setViewport] = useState({ height: 0, top: 0, keyboard: false, editing: false });
+  const [viewport, setViewport] = useState({ height: 0, top: 0, keyboard: false, setKeyboard: false, editing: false });
 
   useEffect(() => {
     const visual = window.visualViewport;
     let baselineHeight = window.innerHeight;
     let lastWidth = window.innerWidth;
-    let dialogTop: number | null = null;
     let keyboardOpen = false;
     let dismissedKeyboardAt: Element | null = null;
     let frame = 0;
@@ -23,30 +22,20 @@ export function MobileViewport({ children }: { children: ReactNode }) {
       const editingSetText = (active instanceof HTMLTextAreaElement && active.hasAttribute("data-workout-set-note")) ||
         (active instanceof HTMLInputElement && active.hasAttribute("data-workout-timer-input"));
       // Sets use the fixed number pad. Notes and timer settings use the device keyboard.
-      if (setEditorOpen && !editingSetText) {
-        dialogTop = null;
-        return;
-      }
+      if (setEditorOpen && !editingSetText && !keyboardOpen) return;
       const height = Math.round(visual?.height ?? window.innerHeight);
       const scale = visual?.scale ?? 1;
       const textInputFocused = active instanceof HTMLTextAreaElement ||
         (active instanceof HTMLInputElement && ["text", "search", "email", "password", "number", "tel", "url"].includes(active.type)) ||
         (active instanceof HTMLElement && active.isContentEditable);
-      const anchorDialog = Boolean(dialog) && !setEditorOpen;
       if (Math.abs(lastWidth - window.innerWidth) > 80) {
         baselineHeight = window.innerHeight;
-        dialogTop = null;
         keyboardOpen = false;
         dismissedKeyboardAt = null;
       }
       lastWidth = window.innerWidth;
-      if (Math.abs(scale - 1) >= 0.05) dialogTop = null;
       if (Math.abs(scale - 1) < 0.05) baselineHeight = Math.max(baselineHeight, window.innerHeight, height);
 
-      const visualTop = Math.round(visual?.offsetTop ?? 0);
-      // Keep the picker anchored across focus changes. Text inputs in the set
-      // editor use the available area above the keyboard.
-      dialogTop = anchorDialog ? dialogTop ?? visualTop : null;
       // Keep the keyboard state across brief focus gaps until the visible area recovers.
       const nextKeyboardOpen = isSoftwareKeyboardOpen({
         width: window.innerWidth, height, baselineHeight, scale, editing: textInputFocused || keyboardOpen,
@@ -58,37 +47,36 @@ export function MobileViewport({ children }: { children: ReactNode }) {
       }
       keyboardOpen = nextKeyboardOpen;
       const editing = textInputFocused && active !== dismissedKeyboardAt;
-      const next = Math.abs(scale - 1) < 0.05
-        ? { height, top: dialogTop ?? visualTop, keyboard: keyboardOpen, editing }
-        : { height: 0, top: 0, keyboard: false, editing };
-      setViewport((previous) => previous.height === next.height && previous.top === next.top &&
-        previous.keyboard === next.keyboard && previous.editing === next.editing ? previous : next);
+      const offset = Math.max(0, Math.round(visual?.offsetTop ?? 0));
+      const keyboard = keyboardOpen;
+      const visibleHeight = Math.abs(scale - 1) < 0.05 ? height : 0;
+      setViewport((previous) => {
+        // Blur can precede a button's click. Keep the note/timer panel still
+        // until the keyboard closes, but never pass its pan to the picker.
+        const setKeyboard = setEditorOpen && keyboard && (editingSetText || previous.setKeyboard);
+        const top = setKeyboard ? offset : 0;
+        if (previous.height === visibleHeight && previous.top === top && previous.keyboard === keyboard &&
+          previous.setKeyboard === setKeyboard && previous.editing === editing) return previous;
+        return { height: visibleHeight, top, keyboard, setKeyboard, editing };
+      });
     }
     function schedule() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(update);
-    }
-    function handleFocusIn(event: FocusEvent) {
-      const target = event.target;
-      if (dialogTop === null && target instanceof HTMLInputElement &&
-          target.closest(".exercise-dialog:not([data-set-editor])")) {
-        dialogTop = Math.round(visual?.offsetTop ?? 0);
-      }
-      schedule();
     }
 
     schedule();
     visual?.addEventListener("resize", schedule);
     visual?.addEventListener("scroll", schedule);
     window.addEventListener("resize", schedule);
-    document.addEventListener("focusin", handleFocusIn);
+    document.addEventListener("focusin", schedule);
     document.addEventListener("focusout", schedule);
     return () => {
       cancelAnimationFrame(frame);
       visual?.removeEventListener("resize", schedule);
       visual?.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      document.removeEventListener("focusin", handleFocusIn);
+      document.removeEventListener("focusin", schedule);
       document.removeEventListener("focusout", schedule);
     };
   }, []);
@@ -99,5 +87,5 @@ export function MobileViewport({ children }: { children: ReactNode }) {
   } as CSSProperties : undefined;
 
   return <div className="min-h-dvh bg-[var(--canvas)]" data-records-viewport data-keyboard-open={viewport.keyboard}
-    data-text-editing={viewport.editing} style={style}>{children}</div>;
+    data-set-keyboard={viewport.setKeyboard} data-text-editing={viewport.editing} style={style}>{children}</div>;
 }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import type { DashboardData } from "@/components/dashboard/dashboard-content";
 import { HomeAdviceCard } from "@/components/dashboard/home-advice-card";
@@ -15,6 +15,7 @@ import type { WorkoutSplitPlan } from "@/types/workout-preferences";
 import { getWorkoutDayPlan } from "@/lib/workouts/workout-split";
 import { setsFor } from "@/lib/workouts/workout-sets";
 import { formatDate, toDateInputValue, requestedDay } from "@/lib/utils/date";
+import { lakeTime } from "@/lib/utils/lake-time";
 import { latestWeightEntry, isBodyWeightKg } from "@/lib/utils/current-weight";
 import { summarizeDailyCalories } from "@/lib/utils/meal-calories";
 import { summarizeDailyMacros } from "@/lib/utils/meal-macros";
@@ -101,9 +102,37 @@ type Props = {
   mealFailed: boolean;
   workoutFailed: boolean;
 };
+
+// Schedule only the next boundary. iOS can suspend timers while the app is hidden.
+function subscribeToLakeTime(notify: () => void) {
+  let timer: number;
+  function refresh() {
+    window.clearTimeout(timer);
+    if (document.hidden) return;
+    const now = new Date();
+    timer = window.setTimeout(refresh, lakeTime(now).next.getTime() - now.getTime());
+    notify();
+  }
+  refresh();
+  document.addEventListener("visibilitychange", refresh);
+  window.addEventListener("pageshow", refresh);
+  window.addEventListener("focus", refresh);
+  return () => {
+    window.clearTimeout(timer);
+    document.removeEventListener("visibilitychange", refresh);
+    window.removeEventListener("pageshow", refresh);
+    window.removeEventListener("focus", refresh);
+  };
+}
+
 export function ForestHome(props: Props) {
+  const period = useSyncExternalStore(
+    subscribeToLakeTime,
+    () => lakeTime(new Date()).period,
+    () => "morning",
+  );
   return (
-    <div className="forest trail-colors safe-top">
+    <div className="forest trail-colors safe-top" data-period={period}>
       {props.loading ? (
         <>
           <div className="forest-head">

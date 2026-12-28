@@ -135,7 +135,7 @@ html { scroll-padding-bottom: 180px; }
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: min(var(--visual-height, 100%), 100%);
+    height: 100%;
     min-height: 0;
     min-width: 0;
     overflow: hidden;
@@ -145,11 +145,15 @@ html { scroll-padding-bottom: 180px; }
     padding-right: env(safe-area-inset-right);
     overflow-anchor: none;
   }
-  .exercise-dialog[data-set-editor] .exercise-dialog-panel { height: 100%; }
   @media (max-width: 639px), (pointer: coarse) {
     .exercise-dialog { background: white; }
-    .exercise-dialog:not([data-set-editor]) .exercise-dialog-panel,
-    [data-keyboard-open="true"] .exercise-dialog[data-set-editor]:has(:is([data-workout-set-note], [data-workout-timer-input]):focus) .exercise-dialog-panel {
+    /* Keep the picker pinned to the screen, even during a switch from set notes. */
+    /* Wide touch displays can have a software keyboard even at desktop widths. */
+    :is([data-keyboard-open="true"], [data-text-editing="true"]) .exercise-dialog:not([data-set-editor]) .exercise-dialog-panel {
+      align-self: flex-start;
+      height: min(calc(var(--visual-height, 100dvh) - var(--dialog-inset, 0px)), 100%);
+    }
+    [data-set-keyboard="true"] .exercise-dialog[data-set-editor]:not(:has(.workout-number-pad)) .exercise-dialog-panel {
       align-self: flex-start;
       height: min(var(--visual-height, 100%), calc(100% - var(--visual-top, 0px)));
       margin-top: var(--visual-top, 0px);
@@ -210,7 +214,7 @@ html { scroll-padding-bottom: 180px; }
   @media (min-width: 640px) {
     .panel { padding: 32px; }
     .app-content { padding-top: 48px; }
-    .exercise-dialog { align-items: center; padding: 16px; }
+    .exercise-dialog { --dialog-inset: 16px; align-items: center; padding: var(--dialog-inset); }
     .exercise-dialog-panel { max-width: 576px; max-height: 100%; border-radius: 16px; padding-top: 0; }
     .exercise-dialog:has([data-workout-set-editor]) { align-items: flex-start; }
     .exercise-dialog:has([data-workout-set-editor]) .exercise-dialog-panel { height: 100%; max-height: 100%; }
