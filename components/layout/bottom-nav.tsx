@@ -108,6 +108,7 @@ export function BottomNav({ onOpenTab }: { onOpenTab: (href: string) => void }) 
               );
               if (target) {
                 event.preventDefault();
+                if (target instanceof HTMLDetailsElement) target.open = true;
                 target.scrollIntoView({ block: "start" });
               }
             }}

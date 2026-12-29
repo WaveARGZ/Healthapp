@@ -38,6 +38,7 @@ test("the burn form accepts only activity calories and never reuses a saved tota
     "react/jsx-runtime": jsxRuntime,
     "@/components/ui/button": { Button: "button" },
     "@/components/ui/form-fields": { FieldLabel: "label", TextInput: "input" },
+    "@/components/ui/icon": { Icon: "svg" },
     "@/lib/api/client": { bodyMakeClient: { saveDailyBurnEntry: async (entry) => saved.push(entry) } },
     "@/lib/utils/daily-burn": { dailyBurnId },
     "@/lib/utils/date": { formatDate: () => day },
@@ -58,6 +59,9 @@ test("the burn form accepts only activity calories and never reuses a saved tota
   }
 
   const legacyForm = render(previous);
+  assert.equal(legacyForm.type, "details");
+  assert.equal(legacyForm.props.id, "daily-burn-title");
+  assert.ok(find(legacyForm, "summary"));
   assert.equal(find(legacyForm, "select"), undefined);
   assert.equal(find(legacyForm, "input").props.value, "");
   await submit(legacyForm);
