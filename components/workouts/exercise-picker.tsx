@@ -35,14 +35,14 @@ interface ExercisePickerProps {
   date: string;
   time: string;
   workouts: WorkoutEntry[];
-  startWithEquipmentSetup?: boolean;
+  firstExercise: boolean;
 }
 
 const primaryMuscleCategories = ["胸", "背中", "腕", "肩", "腹筋・体幹", "脚"];
 const categoryDisplayName = (category: string) => category === "腹筋・体幹" ? "腹筋" : category;
 type TutorialStage = "equipment" | "favorite" | "recommendation" | null;
 
-export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardio, sets, onUpdateSet, onAddSet, onRemoveSet, date, time, workouts, startWithEquipmentSetup = false }: ExercisePickerProps) {
+export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardio, sets, onUpdateSet, onAddSet, onRemoveSet, date, time, workouts, firstExercise }: ExercisePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isEditingSets, setIsEditingSets] = useState(false);
   const [query, setQuery] = useState("");
@@ -108,7 +108,7 @@ export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardi
   }, [isOpen]);
 
   useEffect(() => {
-    if (!startWithEquipmentSetup || new URLSearchParams(window.location.search).get("setup") !== "equipment") return;
+    if (!firstExercise || new URLSearchParams(window.location.search).get("setup") !== "equipment") return;
     const frame = requestAnimationFrame(() => {
       openerRef.current = document.querySelector<HTMLButtonElement>('[data-equipment-setup-trigger="true"]');
       setActiveCategory("胸");
@@ -117,7 +117,7 @@ export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardi
       setTutorialStage("equipment");
     });
     return () => cancelAnimationFrame(frame);
-  }, [startWithEquipmentSetup]);
+  }, [firstExercise]);
 
   useEffect(() => {
     if (!isOpen || tutorialStage !== "favorite") return;
@@ -293,7 +293,27 @@ export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardi
   }
 
   return <>
-    <Button type="button" variant="secondary" size="small" className="mt-3 w-full text-[var(--sage-deep)]" data-equipment-setup-trigger={startWithEquipmentSetup || undefined} onClick={(event) => { openerRef.current = event.currentTarget; setPreferencesReady(false); setTutorialStage(null); setShowEquipmentEditor(false); setShowAllExercises(false); setActiveCategory(null); setIsEditingSets(Boolean(exerciseName)); setVideoExercise(null); setQuery(""); setCustomExerciseInput(""); setCustomExerciseNotice(""); setIsOpen(true); }}><Icon name="dumbbell" className="size-4" />{exerciseName ? "登録内容を編集" : "登録"}</Button>
+    <button type="button" aria-haspopup="dialog" data-equipment-setup-trigger={firstExercise || undefined}
+      aria-label={exerciseName ? `${exerciseName}を編集` : undefined}
+      className={exerciseName ? "text-link min-w-11 shrink-0 justify-center" : firstExercise
+        ? "min-h-12 w-full rounded-md bg-[var(--sage-deep)] px-4 py-2 font-semibold text-white hover:bg-[var(--ink)]"
+        : "text-link my-1"}
+      onClick={(event) => {
+        openerRef.current = event.currentTarget;
+        setPreferencesReady(false);
+        setTutorialStage(null);
+        setShowEquipmentEditor(false);
+        setShowAllExercises(false);
+        setActiveCategory(null);
+        setIsEditingSets(Boolean(exerciseName));
+        setVideoExercise(null);
+        setQuery("");
+        setCustomExerciseInput("");
+        setCustomExerciseNotice("");
+        setIsOpen(true);
+      }}>
+      {exerciseName ? "編集" : firstExercise ? "種目を選ぶ" : <><Icon name="plus" className="size-4" />種目を追加</>}
+    </button>
     {isOpen ? <div ref={dialogRef} className="exercise-dialog" data-set-editor={isEditingSets || undefined} role="dialog" aria-modal="true" aria-label={videoExercise ? `${videoExercise}の動作動画` : "筋トレ種目を選択"} onClick={(event) => { if (event.target === event.currentTarget && !isEditingSets) { if (videoExercise) setVideoExercise(null); else closePicker(); } }}>
       {videoExercise ? <section className="exercise-dialog-panel">
         <header className="flex shrink-0 items-center justify-between gap-3 bg-[#18181b] px-4 py-3 text-white sm:px-5">
