@@ -4,7 +4,7 @@ import { FormEvent, type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/form-fields";
 import { Icon } from "@/components/ui/icon";
-import { ExerciseMotionIcon } from "@/components/workouts/exercise-motion-icon";
+import { ExerciseArtwork } from "@/components/workouts/exercise-images";
 import { RecordActions } from "@/components/ui/record-actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { ExercisePicker } from "@/components/workouts/exercise-picker";
@@ -188,7 +188,7 @@ function WorkoutHistoryCalendar({ history, month, selectedDate, onMonthChange, o
         </div>
         {entry.exercises.map((exercise) => <div key={exercise.id} className="mb-5">
           <div className="flex items-center gap-3">
-            <ExerciseMotionIcon name={exercise.name} category={exercise.category} className="size-14 shrink-0" />
+            <ExerciseArtwork name={exercise.name} category={exercise.category} className="size-14 shrink-0" />
             <h4 className="min-w-0 break-words font-semibold">{exercise.name}</h4>
           </div>
           <WorkoutSetList exercise={exercise} />
@@ -348,7 +348,7 @@ export function WorkoutRecorder() {
         return <div key={exercise.id}>
           <div className="flex items-center gap-2">
             {exercise.name && <>
-              <ExerciseMotionIcon name={exercise.name} category={exercise.category} className="size-16 shrink-0" />
+              <ExerciseArtwork name={exercise.name} category={exercise.category} className="size-16 shrink-0" />
               <h4 className="min-w-0 flex-1 break-words font-semibold">{exercise.name}</h4>
             </>}
             <ExercisePicker date={performedAt} time={performedTime} workouts={history} firstExercise={index === 0}

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/form-fields";
 import { WorkoutSetEditor } from "@/components/workouts/workout-set-editor";
-import { ExerciseMotionIcon } from "@/components/workouts/exercise-motion-icon";
+import { ExerciseArtwork, EditExerciseImage, ExercisePhotoInput, useImageOwner } from "@/components/workouts/exercise-images";
 import { Icon } from "@/components/ui/icon";
 import { matchesExerciseName, normalizeExerciseSearch, registeredExerciseForName, registrationExercises } from "@/lib/data/registration-exercise-catalog";
 import { getExerciseShortEmbedUrl } from "@/lib/data/exercise-short-videos";
@@ -21,6 +21,7 @@ import type { WorkoutEntry, WorkoutSet } from "@/types/workout";
 import { defaultWorkoutPreferences, type WorkoutExerciseCategory, type WorkoutPreferences } from "@/types/workout-preferences";
 import { isCloudConfigured } from "@/lib/cloud/config";
 import { isFirebaseSelected } from "@/lib/firebase/config";
+import { exerciseImageOwner, writeExerciseImage } from "@/lib/storage/exercise-images";
 import { lockPageScroll } from "@/lib/utils/lock-page-scroll";
 
 interface ExercisePickerProps {
@@ -42,12 +43,22 @@ const primaryMuscleCategories = ["胸", "背中", "腕", "肩", "腹筋・体幹
 const categoryDisplayName = (category: string) => category === "腹筋・体幹" ? "腹筋" : category;
 type TutorialStage = "equipment" | "favorite" | "recommendation" | null;
 
-export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardio, sets, onUpdateSet, onAddSet, onRemoveSet, date, time, workouts, firstExercise }: ExercisePickerProps) {
+export function ExercisePicker(props: ExercisePickerProps) {
+  // Release all pending selections, previews and edit forms when changing accounts.
+  const owner = useImageOwner();
+  return <AccountExercisePicker key={owner} {...props} />;
+}
+
+function AccountExercisePicker({ onSelect, exerciseName, exerciseCategory, cardio, sets, onUpdateSet, onAddSet, onRemoveSet, date, time, workouts, firstExercise }: ExercisePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isEditingSets, setIsEditingSets] = useState(false);
   const [query, setQuery] = useState("");
   const [showAllExercises, setShowAllExercises] = useState(false);
   const [customExerciseInput, setCustomExerciseInput] = useState("");
+  const [customImage, setCustomImage] = useState<Blob | null>(null);
+  const [imageBusy, setImageBusy] = useState(false);
+  const [imageWarning, setImageWarning] = useState("");
+  const adding = useRef(false);
   const [customExerciseNotice, setCustomExerciseNotice] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [preferences, setPreferences] = useState<WorkoutPreferences>(() => isCloudConfigured || isFirebaseSelected ? defaultWorkoutPreferences : getWorkoutPreferences());
@@ -247,25 +258,53 @@ export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardi
     const name = customExerciseInput.trim();
     const category = activeCategory;
     if (!name || !category || category === "お気に入り" || !preferencesReady || pendingPreferenceWrites > 0 || preferencesError) return;
+    if (imageBusy || adding.current) return;
     const key = normalizeExerciseSearch(name);
+    if (!key) { setCustomExerciseNotice("種目名を入力してください。"); return; }
     const alreadyExists = preferences.customExercises.some((exercise) => normalizeExerciseSearch(exercise.name) === key)
       || registrationExercises.some((exercise) => [exercise.name, exercise.previousName].some((label) => label && normalizeExerciseSearch(label) === key));
     if (alreadyExists) { setCustomExerciseNotice("同じ名前の種目が既にあります。一覧から選んでください。"); return; }
-    const saved = await updatePreferences({ customExercises: [...preferences.customExercises, { name, category: category as WorkoutExerciseCategory }] });
-    if (!saved) return;
-    setCustomExerciseInput("");
-    setCustomExerciseNotice("");
-    choose(name, category as WorkoutExerciseCategory);
+    const owner = exerciseImageOwner();
+    adding.current = true;
+    setImageBusy(true);
+    try {
+      const saved = await updatePreferences({ customExercises: [...preferences.customExercises, { name, category: category as WorkoutExerciseCategory }] });
+      if (!saved) return;
+      let warning = "";
+      if (customImage) {
+        try {
+          if (!owner) throw new Error();
+          await writeExerciseImage(owner, name, customImage);
+        } catch {
+          warning = "種目を追加しましたが、画像を保存できませんでした。「画像を編集」から再度お試しください。";
+        }
+      }
+      setCustomExerciseInput("");
+      setCustomExerciseNotice("");
+      choose(name, category as WorkoutExerciseCategory, warning);
+    } finally {
+      adding.current = false;
+      setImageBusy(false);
+    }
   }
 
-  function removeCustomExercise(name: string) {
-    void updatePreferences({
+  async function removeCustomExercise(name: string) {
+    if (!window.confirm("「" + name + "」を自分の種目一覧から削除しますか？ このブラウザの登録画像も削除します。記録したセットは残ります。")) return;
+    const owner = exerciseImageOwner();
+    const saved = await updatePreferences({
       customExercises: preferences.customExercises.filter((exercise) => exercise.name !== name),
       favoriteExercises: preferences.favoriteExercises.filter((exercise) => exercise !== name),
     });
+    if (saved && owner) {
+      try { await writeExerciseImage(owner, name, null); }
+      catch { setCustomExerciseNotice("種目は削除しましたが、このブラウザの画像を削除できませんでした。"); }
+    }
   }
 
-  function choose(exerciseName: string, customCategory?: WorkoutExerciseCategory) {
+  function choose(exerciseName: string, customCategory?: WorkoutExerciseCategory, warning = "") {
+    setCustomImage(null);
+    setImageBusy(false);
+    setImageWarning(warning);
     const category = customCategory ?? preferences.customExercises.find((exercise) => exercise.name === exerciseName)?.category
       ?? registeredExerciseForName(exerciseName)?.category;
     onSelect(exerciseName, category);
@@ -279,6 +318,8 @@ export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardi
 
   function selectCategory(category: string) {
     setActiveCategory(category);
+    setCustomImage(null);
+    setImageBusy(false);
     setCustomExerciseInput("");
     setCustomExerciseNotice("");
     if (listScrollRef.current) listScrollRef.current.scrollTop = 0;
@@ -286,6 +327,8 @@ export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardi
   }
 
   function closePicker() {
+    setCustomImage(null);
+    setImageBusy(false);
     setIsOpen(false);
     setVideoExercise(null);
     setIsEditingSets(false);
@@ -306,6 +349,7 @@ export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardi
         setShowAllExercises(false);
         setActiveCategory(null);
         setIsEditingSets(Boolean(exerciseName));
+        setImageWarning("");
         setVideoExercise(null);
         setQuery("");
         setCustomExerciseInput("");
@@ -329,6 +373,9 @@ export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardi
         <header className="flex shrink-0 items-center justify-between gap-3 bg-[#18181b] px-4 py-3 text-white sm:px-5"><div><p className="text-base font-bold">{isEditingSets ? (cardio ? "時間・距離を入力" : "重量・レップ数を入力") : tutorialStage === "equipment" ? "ジムの器具を登録" : "種目を選択"}</p><p className="mt-0.5 text-xs text-white/70">{isEditingSets ? "セットごとに入力できます" : `初心者から中級者向けの${registrationExercises.length}種目`}</p></div><button type="button" onClick={closePicker} className="grid size-11 shrink-0 place-items-center rounded-lg border border-white/30 text-sm font-semibold leading-none text-white hover:bg-white/10" aria-label={isEditingSets ? "入力を完了" : "種目メニューを閉じる"}>{isEditingSets ? "完了" : "×"}</button></header>
         {isEditingSets ? <WorkoutSetEditor
           exerciseName={exerciseName}
+          custom={preferencesReady && preferences.customExercises.some((item) => item.name === exerciseName)}
+          imageWarning={imageWarning}
+          onImageSaved={() => setImageWarning("")}
           cardio={cardio}
           sets={sets}
           previousSets={previousSets}
@@ -349,7 +396,7 @@ export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardi
           <div className="mt-7 border-t border-[var(--line)] pt-5"><p className="mb-3 text-xs font-semibold text-[var(--muted)]">その他の選択</p><div className="flex flex-wrap gap-2">{["お気に入り", "有酸素"].map((category) => <button key={category} type="button" onClick={() => selectCategory(category)} className="min-h-11 rounded border border-[var(--line)] bg-white px-4 text-sm font-semibold text-[var(--sage-deep)]">{category === "お気に入り" ? `${category} ${visibleFavoriteCount}` : category}</button>)}</div></div>
         </section> : <>
         <div className="sticky top-0 z-10 border-b border-[var(--line)] bg-white px-4 py-3 sm:px-5">
-          <button id="exercise-category-back" type="button" onClick={() => { setActiveCategory(null); setQuery(""); requestAnimationFrame(() => dialogRef.current?.querySelector<HTMLButtonElement>('[data-muscle-category="true"]')?.focus({ preventScroll: true })); }} className="mb-3 min-h-11 text-sm font-semibold text-[var(--sage-deep)] underline underline-offset-2">← 部位を選び直す</button>
+          <button id="exercise-category-back" type="button" onClick={() => { setActiveCategory(null); setQuery(""); setCustomImage(null); setImageBusy(false); requestAnimationFrame(() => dialogRef.current?.querySelector<HTMLButtonElement>('[data-muscle-category="true"]')?.focus({ preventScroll: true })); }} className="mb-3 min-h-11 text-sm font-semibold text-[var(--sage-deep)] underline underline-offset-2">← 部位を選び直す</button>
           <h2 className="mb-3 text-base font-bold text-[var(--ink)]">{categoryDisplayName(activeCategory)}の種目</h2>
           <TextInput type="search" aria-label="種目名を検索" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="種目名を検索 例：ベンチプレス" />
           {activeCategory !== "お気に入り" && preferences.isGymMember !== undefined && <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 text-sm text-[var(--muted)]">
@@ -362,8 +409,22 @@ export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardi
         <div className="px-4 sm:px-5">
           {activeCategory !== "お気に入り" && <section className="mt-4 rounded-lg border border-[var(--line)] bg-[var(--canvas)] p-4" aria-label={`${categoryDisplayName(activeCategory)}の種目を追加`}>
             <p className="text-sm font-bold text-[var(--ink)]">一覧にない種目を追加</p>
-            <p className="mt-1 text-xs leading-5 text-[var(--muted)]">ここで追加した種目は、次回から「{categoryDisplayName(activeCategory)}」の一覧にも表示されます。</p>
-            <div className="mt-3 flex flex-col gap-2 sm:flex-row"><TextInput aria-label="追加する種目名" value={customExerciseInput} maxLength={80} disabled={!preferencesReady || Boolean(preferencesError)} onChange={(event) => { setCustomExerciseInput(event.target.value); setCustomExerciseNotice(""); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void addCustomExercise(); } }} placeholder="例：自分のトレーニング名" /><Button type="button" onClick={() => void addCustomExercise()} disabled={!customExerciseInput.trim() || !preferencesReady || pendingPreferenceWrites > 0 || Boolean(preferencesError)} className="shrink-0"><Icon name="plus" className="size-4" />追加して記録</Button></div>
+            <TextInput aria-label="追加する種目名" value={customExerciseInput} maxLength={80}
+              className="mt-3" disabled={!preferencesReady || Boolean(preferencesError) || imageBusy}
+              onChange={(event) => { setCustomExerciseInput(event.target.value); setCustomExerciseNotice(""); }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  if (!event.nativeEvent.isComposing) void addCustomExercise();
+                }
+              }} placeholder="例：自分のトレーニング名" />
+            <ExercisePhotoInput key={activeCategory} image={customImage} change={setCustomImage} onBusy={setImageBusy}
+              disabled={!preferencesReady || Boolean(preferencesError) || imageBusy} />
+            <Button type="button" onClick={() => void addCustomExercise()}
+              disabled={!customExerciseInput.trim() || !preferencesReady || pendingPreferenceWrites > 0 || Boolean(preferencesError) || imageBusy}
+              className="mt-3 w-full sm:w-auto">
+              <Icon name="plus" className="size-4" />{imageBusy ? "処理中…" : "追加して記録"}
+            </Button>
             {customExerciseNotice && <p role="alert" className="mt-2 text-xs text-[var(--coral)]">{customExerciseNotice}</p>}
             {preferencesError && <p role="alert" className="mt-2 text-xs text-[var(--coral)]">{preferencesError}</p>}
           </section>}
@@ -391,14 +452,31 @@ export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardi
                 <p className="mt-2 text-xs text-[var(--muted)]">目標・器具・曜日は「週間メニュー」で変更できます。</p>
               </section>
               <p className="text-xs leading-5 text-[var(--muted)]">目標「{goal === "build-muscle" ? "筋肉を増やす" : goal === "lose-fat" ? "体脂肪を減らす" : "現在の体型を維持する"}」と器具・最近の記録・検索内容に合わせて選びます。</p>
-              {suggestions.length ? <div className="mt-3 space-y-2">{suggestions.map((suggestion) => <button key={suggestion.name} type="button" onClick={() => choose(suggestion.name, suggestion.category)} className="flex min-h-12 w-full items-center gap-3 rounded border border-[var(--line)] bg-white px-3 py-3 text-left hover:border-[var(--sage-deep)]"><ExerciseMotionIcon name={suggestion.name} category={suggestion.category} className="size-16" /><span className="min-w-0"><span className="block break-words text-sm font-bold leading-6 text-[var(--ink)]">{suggestion.name}</span><span className="mt-1 block text-xs leading-5 text-[var(--muted)]">{suggestion.reasons.join("・") || suggestion.category}</span></span></button>)}</div> : <p className="mt-2 text-xs leading-5 text-[var(--muted)]">{scheduledDay?.isRest ? "今日は休みの日です。必要なら下の一覧から手動で種目を選べます。" : visibleFavoriteCount === 0 ? "下の種目に☆を付けると、ここにおすすめが表示されます。" : "お気に入りの中に条件に合う候補がありません。器具設定や検索語を調整してください。"}</p>}
+              {suggestions.length ? <div className="mt-3 space-y-2">{suggestions.map((suggestion) => <button key={suggestion.name} type="button" onClick={() => choose(suggestion.name, suggestion.category)} className="flex min-h-12 w-full items-center gap-3 rounded border border-[var(--line)] bg-white px-3 py-3 text-left hover:border-[var(--sage-deep)]"><ExerciseArtwork name={suggestion.name} category={suggestion.category} className="size-16" /><span className="min-w-0"><span className="block break-words text-sm font-bold leading-6 text-[var(--ink)]">{suggestion.name}</span><span className="mt-1 block text-xs leading-5 text-[var(--muted)]">{suggestion.reasons.join("・") || suggestion.category}</span></span></button>)}</div> : <p className="mt-2 text-xs leading-5 text-[var(--muted)]">{scheduledDay?.isRest ? "今日は休みの日です。必要なら下の一覧から手動で種目を選べます。" : visibleFavoriteCount === 0 ? "下の種目に☆を付けると、ここにおすすめが表示されます。" : "お気に入りの中に条件に合う候補がありません。器具設定や検索語を調整してください。"}</p>}
             </div>
           </details>
         </div>
         <div className="px-4 pt-5 sm:px-5">
           {results.length ? <div className="space-y-6">{results.map((group) => <section key={group.label} aria-label={group.label}>
             <h3 className="text-sm font-bold text-[var(--ink)]">{group.label} <span className="font-normal text-[var(--muted)]">{group.exercises.length}件</span></h3>
-            <div className="mt-3 overflow-hidden rounded-lg border border-[var(--line)] bg-white">{group.exercises.map((exercise, index) => <div key={exercise} className={`flex min-h-16 items-stretch ${index ? "border-t border-[var(--line)]" : ""}`}><button type="button" onClick={() => choose(exercise, group.label === "自分で追加した種目" ? undefined : registeredExerciseForName(exercise)?.category)} className="flex min-w-0 flex-1 items-center gap-2 px-3 py-3 text-left transition hover:bg-[var(--sage-soft)] sm:gap-3"><ExerciseMotionIcon name={exercise} category={preferences.customExercises.find((item) => item.name === exercise)?.category ?? registeredExerciseForName(exercise)?.category} className="size-[72px] sm:size-24" /><span className="min-w-0 flex-1 break-words text-sm font-semibold leading-6 text-[var(--ink)]">{exercise}</span><Icon name="chevron-right" className="size-4 shrink-0 text-[var(--muted)]" /></button>{getExerciseShortEmbedUrl(exercise) && <button type="button" data-exercise-video={exercise} onClick={() => { videoOpenerNameRef.current = exercise; savedListScrollRef.current = listScrollRef.current?.scrollTop ?? 0; setVideoExercise(exercise); }} aria-label={`${exercise}の動作説明をアプリ内で見る`} title="動作動画を見る" className="grid min-h-16 w-11 shrink-0 place-items-center border-l border-[var(--line)] text-[var(--sage-deep)] hover:bg-[var(--sage-soft)] sm:w-12"><Icon name="play" className="size-5" /></button>}<button ref={exercise === guideExerciseName ? firstFavoriteRef : undefined} type="button" disabled={!preferencesReady || Boolean(preferencesError)} aria-label={preferences.favoriteExercises.includes(exercise) ? `${exercise}をお気に入りから削除` : `${exercise}をお気に入りに登録`} aria-pressed={preferences.favoriteExercises.includes(exercise)} onClick={() => toggleFavorite(exercise)} className={`grid min-h-16 w-11 shrink-0 place-items-center border-l border-[var(--line)] text-xl text-[var(--sage-deep)] disabled:opacity-40 sm:w-12 ${tutorialStage === "favorite" && exercise === guideExerciseName ? "workout-favorite-nudge" : ""}`} title="お気に入り">{preferences.favoriteExercises.includes(exercise) ? "★" : "☆"}</button>{group.label === "自分で追加した種目" && <button type="button" disabled={!preferencesReady || pendingPreferenceWrites > 0 || Boolean(preferencesError)} onClick={() => removeCustomExercise(exercise)} aria-label={`${exercise}を自分の種目一覧から削除`} className="grid min-h-16 w-11 shrink-0 place-items-center border-l border-[var(--line)] text-[var(--muted)] hover:text-[var(--coral)] disabled:opacity-40"><Icon name="trash" className="size-4" /></button>}</div>)}</div>
+            <div className="mt-3 overflow-hidden rounded-lg border border-[var(--line)] bg-white">
+              {group.exercises.map((exercise, index) => {
+                const custom = group.label === "自分で追加した種目";
+                return (
+                  <div key={exercise} className={index ? "border-t border-[var(--line)]" : ""}>
+                    <div className="flex min-h-16 items-stretch">
+                      <button type="button" onClick={() => choose(exercise, custom ? undefined : registeredExerciseForName(exercise)?.category)} className="flex min-w-0 flex-1 items-center gap-2 px-3 py-3 text-left transition hover:bg-[var(--sage-soft)] sm:gap-3"><ExerciseArtwork name={exercise} category={preferences.customExercises.find((item) => item.name === exercise)?.category ?? registeredExerciseForName(exercise)?.category} className="size-[72px] sm:size-24" /><span className="min-w-0 flex-1 break-words text-sm font-semibold leading-6 text-[var(--ink)]">{exercise}</span><Icon name="chevron-right" className="size-4 shrink-0 text-[var(--muted)]" /></button>
+                      {getExerciseShortEmbedUrl(exercise) && <button type="button" data-exercise-video={exercise} onClick={() => { videoOpenerNameRef.current = exercise; savedListScrollRef.current = listScrollRef.current?.scrollTop ?? 0; setVideoExercise(exercise); }} aria-label={`${exercise}の動作説明をアプリ内で見る`} title="動作動画を見る" className="grid min-h-16 w-11 shrink-0 place-items-center border-l border-[var(--line)] text-[var(--sage-deep)] hover:bg-[var(--sage-soft)] sm:w-12"><Icon name="play" className="size-5" /></button>}
+                      <button ref={exercise === guideExerciseName ? firstFavoriteRef : undefined} type="button" disabled={!preferencesReady || Boolean(preferencesError)} aria-label={preferences.favoriteExercises.includes(exercise) ? `${exercise}をお気に入りから削除` : `${exercise}をお気に入りに登録`} aria-pressed={preferences.favoriteExercises.includes(exercise)} onClick={() => toggleFavorite(exercise)} className={`grid min-h-16 w-11 shrink-0 place-items-center border-l border-[var(--line)] text-xl text-[var(--sage-deep)] disabled:opacity-40 sm:w-12 ${tutorialStage === "favorite" && exercise === guideExerciseName ? "workout-favorite-nudge" : ""}`} title="お気に入り">{preferences.favoriteExercises.includes(exercise) ? "★" : "☆"}</button>
+                      {custom && <button type="button" disabled={!preferencesReady || pendingPreferenceWrites > 0 || Boolean(preferencesError)} onClick={() => void removeCustomExercise(exercise)} aria-label={`${exercise}を自分の種目一覧から削除`} className="grid min-h-16 w-11 shrink-0 place-items-center border-l border-[var(--line)] text-[var(--muted)] hover:text-[var(--coral)] disabled:opacity-40"><Icon name="trash" className="size-4" /></button>}
+                    </div>
+                    {custom && <div className="border-t border-[var(--line)] px-3">
+                      <EditExerciseImage name={exercise} disabled={!preferencesReady || pendingPreferenceWrites > 0 || Boolean(preferencesError)} />
+                    </div>}
+                  </div>
+                );
+              })}
+            </div>
           </section>)}</div> : <div className="py-14 text-center"><Icon name="dumbbell" className="mx-auto size-6 text-[#a6ada8]" /><p className="mt-3 text-sm font-semibold text-[var(--ink)]">{activeCategory === "お気に入り" && !query ? "お気に入りはまだありません" : "該当する種目がありません"}</p><p className="mt-2 text-xs leading-5 text-[var(--muted)]">{activeCategory === "お気に入り" ? "種目の☆を押すと、ここからも選べます。" : "一覧にない種目は上の入力欄から追加できます。"}</p></div>}
         </div>
         </>}
@@ -407,7 +485,7 @@ export function ExercisePicker({ onSelect, exerciseName, exerciseCategory, cardi
           <div key={tutorialStage} className="workout-guide-enter grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:flex sm:gap-3" aria-live="polite">
             <span className="metric shrink-0 rounded bg-[var(--sage-soft)] px-2 py-1 text-xs font-bold text-[var(--sage-deep)]">{tutorialStage === "equipment" ? "1 / 3" : tutorialStage === "favorite" ? "2 / 3" : "3 / 3"}</span>
             <p className="min-w-0 flex-1 text-xs leading-5 text-[var(--ink)]">{tutorialStage === "equipment" ? "使える器具を選びましょう。複数選べます。" : tutorialStage === "favorite" ? activeCategory === null ? "まず部位を選びましょう。次に種目の ☆ を押してお気に入りに登録できます。" : "種目名の右にある ☆ を押して、お気に入りに登録しましょう。" : "☆を付けた種目は、おすすめ候補になります。器具や目標に合うものが表示されます。"}</p>
-            {tutorialStage === "equipment" && <button type="button" disabled={availableEquipment.length === 0 || !preferencesReady || pendingPreferenceWrites > 0 || Boolean(preferencesError)} onClick={() => { setActiveCategory(null); setQuery(""); setShowEquipmentEditor(false); setTutorialStage("favorite"); }} className="col-span-2 min-h-11 rounded bg-[var(--sage-deep)] px-3 text-xs font-bold text-white disabled:opacity-40 sm:shrink-0">次へ</button>}
+            {tutorialStage === "equipment" && <button type="button" disabled={availableEquipment.length === 0 || !preferencesReady || pendingPreferenceWrites > 0 || Boolean(preferencesError)} onClick={() => { setActiveCategory(null); setQuery(""); setCustomImage(null); setImageBusy(false); setShowEquipmentEditor(false); setTutorialStage("favorite"); }} className="col-span-2 min-h-11 rounded bg-[var(--sage-deep)] px-3 text-xs font-bold text-white disabled:opacity-40 sm:shrink-0">次へ</button>}
             {tutorialStage === "recommendation" && <button type="button" onClick={() => setTutorialStage(null)} className="col-span-2 min-h-11 rounded bg-[var(--sage-deep)] px-3 text-xs font-bold text-white sm:shrink-0">完了</button>}
           </div>
           <button type="button" onClick={() => setTutorialStage(null)} className="mt-1 min-h-11 text-xs font-medium text-[var(--muted)] underline underline-offset-2">案内を閉じる</button>
