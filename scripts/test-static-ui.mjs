@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 
 // Use --test for build:test. The default also supports a GitHub Pages export.
 // Both the root route and /bodymake render the BodyMake landing page.
 const outputDir = process.argv.includes("--test") ? ".next-test" : "out";
-const pages = ["", "bodymake", "ios-preview", "food-photo", "dashboard", "weekly-review", "workouts", "meals", "progress", "weight", "photos", "settings", "login", "signup", "onboarding", "onboarding/photos", "auth/callback"];
+const pages = ["", "bodymake", "food-photo", "dashboard", "weekly-review", "workouts", "meals", "progress", "weight", "photos", "settings", "login", "signup", "onboarding", "onboarding/photos", "auth/callback"];
+await assert.rejects(stat(resolve(outputDir, "ios-preview")), { code: "ENOENT" }, "retired preview must not ship");
 const appPages = new Set(["dashboard", "weekly-review", "workouts", "meals", "progress", "weight", "photos", "settings"]);
 const manifest = JSON.parse(await readFile(resolve(outputDir, "manifest.webmanifest"), "utf8"));
 const basePath = manifest.scope.replace(/\/$/, "");
@@ -14,22 +15,17 @@ for (const page of pages) {
   const source = await readFile(resolve(outputDir, page, "index.html"), "utf8");
   // Check rendered markup rather than text embedded in React's hydration payload.
   const html = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  assert.doesNotMatch(html, /href="[^"]*\/ios-preview\b|iOS版の新機能を試す/, "retired preview link on /" + page);
   if (page === "" || page === "bodymake") {
     assert.match(html, /今日の記録を、/, "root: BodyMake landing page");
     assert.doesNotMatch(html, /PORTFOLIO|わべ/, "root: portfolio removed");
-    for (const [route, label] of [["signup", "記録をはじめる"], ["food-photo", "写真解析を試す"], ["ios-preview", "iOS版の新機能を試す"]]) {
+    for (const [route, label] of [["signup", "記録をはじめる"], ["food-photo", "写真解析を試す"]]) {
       const link = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].find(([, attributes, content]) =>
         attributes.includes(`href="${basePath}/${route}/"`) && content.includes(label)
       );
       assert.ok(link, `landing: ${label} opens /${route}`);
     }
     assert.match(html, /<section[^>]*id="features"/, "landing: feature navigation has a destination");
-  }
-  if (page === "ios-preview") {
-    assert.match(html, /iOS版の見本/);
-    assert.match(html, /保存・端末連携・実際の通知は行いません/);
-    assert.doesNotMatch(html, /ログイン状態を確認しています|type="file"|<form\b/);
-    assert.equal((html.match(/<section id="/g) ?? []).length, 17, "each demo has a destination");
   }
   if (page === "food-photo") {
     assert.match(html, /食事写真AIを試す/, "food-photo: public analyzer title");

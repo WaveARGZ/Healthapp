@@ -135,7 +135,6 @@ export function MobileDashboard({ today, recordedToday, currentWeightKg, profile
     <header>
       {!loading && <time dateTime={today} className="mb-2 block text-sm font-semibold text-[var(--sage-deep)]">{displayDate.format(new Date(`${today}T12:00:00`))}</time>}
       <h1 className="text-[clamp(1.75rem,5vw,2.25rem)] font-bold leading-tight tracking-[-.045em] text-[var(--ink)]">今日の記録</h1>
-      <Link href="/ios-preview" prefetch={false} target="_blank" rel="noopener" className="text-link">iOS版の新機能を試す（見本・別画面）<span aria-hidden="true">↗</span></Link>
     </header>
     {error && <p role="alert" className="rounded-lg bg-[var(--coral-soft)] px-4 py-3 text-sm text-[var(--coral)]">{error}</p>}
 

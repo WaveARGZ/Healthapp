@@ -5,12 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { WorkoutSetNumberField } from "@/components/workouts/workout-set-number-field";
 import { WorkoutTimer } from "@/components/workouts/workout-timer";
-import { ExerciseMotionIcon } from "@/components/workouts/exercise-motion-icon";
+import { ExerciseArtwork, EditExerciseImage } from "@/components/workouts/exercise-images";
 import { getExerciseMotion } from "@/lib/workouts/exercise-motions";
 import type { WorkoutSet } from "@/types/workout";
 
 interface WorkoutSetEditorProps {
   exerciseName: string;
+  custom?: boolean;
+  imageWarning?: string;
+  onImageSaved?: () => void;
   cardio: boolean;
   sets: WorkoutSet[];
   previousSets: readonly WorkoutSet[];
@@ -52,7 +55,7 @@ function revealSetControl(scroller: HTMLElement, field: HTMLElement) {
   else if (bottom > bounds.bottom - margin) scroller.scrollTop += bottom - bounds.bottom + margin;
 }
 
-export function WorkoutSetEditor({ exerciseName, cardio, sets, previousSets, onUpdateSet, onAddSet, onRemoveSet, onBack }: WorkoutSetEditorProps) {
+export function WorkoutSetEditor({ exerciseName, custom, imageWarning, onImageSaved, cardio, sets, previousSets, onUpdateSet, onAddSet, onRemoveSet, onBack }: WorkoutSetEditorProps) {
   const movement = getExerciseMotion(exerciseName);
   const keypadMode = useSyncExternalStore(subscribeToKeypadMode, usesNumberPad, () => false);
   const [selected, setSelected] = useState<ActiveField | null>(null);
@@ -131,7 +134,7 @@ export function WorkoutSetEditor({ exerciseName, cardio, sets, previousSets, onU
       <section data-workout-set-editor aria-label={`${exerciseName}のセット入力`} className="px-4 py-5 sm:px-5">
         <button type="button" onClick={onBack} className="mb-2 min-h-11 text-sm font-semibold text-[var(--sage-deep)] underline underline-offset-2">← 種目選択へ戻る</button>
         <div className="flex items-center gap-3">
-          <ExerciseMotionIcon name={exerciseName} className="size-32 sm:size-40" />
+          <ExerciseArtwork name={exerciseName} className="size-32 sm:size-40" />
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2 className="min-w-0 break-words text-base font-bold text-[var(--ink)]">{exerciseName}</h2>
@@ -140,6 +143,10 @@ export function WorkoutSetEditor({ exerciseName, cardio, sets, previousSets, onU
             {movement.kind !== "custom" && <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{movement.action}</p>}
           </div>
         </div>
+        {custom && <div className="mt-1">
+          {imageWarning && <p role="alert" className="text-sm text-[var(--coral)]">{imageWarning}</p>}
+          <EditExerciseImage key={exerciseName} name={exerciseName} onSaved={onImageSaved} />
+        </div>}
         <p className="mt-2 text-xs leading-5 text-[var(--muted)]">
           {keypadMode ? "入力欄を選び、✓で次の欄へ。" : "Enterで次の欄へ。"} 入力後は記録画面で保存してください。
         </p>

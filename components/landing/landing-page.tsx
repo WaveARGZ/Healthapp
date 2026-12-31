@@ -52,7 +52,6 @@ export function LandingPage() {
             <Link className={styles.primary} href="/signup">記録をはじめる</Link>
             <Link className={styles.secondary} href="/login">ログイン</Link>
           </div>
-          <Link className="text-link mt-3" href="/ios-preview" prefetch={false}>iOS版の新機能を試す（保存なし）<span aria-hidden="true">→</span></Link>
         </section>
 
         <section id="features" aria-label="記録できること" className={styles.features}>
